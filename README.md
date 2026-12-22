@@ -2,6 +2,21 @@
 
 **A multi-warehouse receiving application with a Portuguese web console, DynamoDB, SQS and ECS/Fargate, without Lambda.** Sign in, register products, scan barcodes, receive stock and inspect each warehouse. Product creators and receiving operators are recorded automatically from authenticated identity.
 
+[![CI](https://github.com/helberjf/aws-warehouse-intake/actions/workflows/ci.yml/badge.svg)](https://github.com/helberjf/aws-warehouse-intake/actions/workflows/ci.yml) · **[Read-only demo](https://aws-warehouse-intake.vercel.app)** with 16 fictional warehouses, no sign-up.
+
+## Measured locally
+
+A five-minute run on the local Docker stack (5 Nov 2026) received 1,200 individually serialized packages across 16 warehouses, each through a real session, barcode lookup and receiving request. Details and the stopped saturation run are in [load testing across 16 warehouses](docs/load-16-warehouses.md).
+
+| Measurement                           |            Result |
+| ------------------------------------- | ----------------: |
+| Throughput (offered 4.00/s)           |           3.996/s |
+| Acceptance latency p50 / p95 / p99    | 69 / 130 / 188 ms |
+| Acceptance to stock applied p50 / p95 |    487 / 1,414 ms |
+| Failed requests / stock mismatches    |             0 / 0 |
+
+These are local engineering results, not AWS production capacity.
+
 The repository includes the responsive frontend, password/session authentication, API, durable outbox publisher, inventory worker, local environment, integration tests, OpenAPI contract, load runner and CloudFormation deployment. The receiving workflow runs locally end to end. Capacity above 100,000 units/day is a sizing objective to measure in the deployment environment; local tests do not establish AWS throughput.
 
 ## Features
@@ -42,7 +57,9 @@ The repository includes a **static, read-only demonstration** with 16 fictional 
 
 Import this repository into Vercel. The committed configuration selects **Other**, installs with `npm ci`, builds with `npm run build:frontend`, and publishes only `dist/frontend`, using Node.js 24. Preview it locally with `npm ci` followed by `npm run preview:frontend`, then open http://127.0.0.1:4173. See the [Vercel guide](docs/vercel.md) for deployment steps, browser tests and the future AWS connection requirements.
 
-This configuration does not deploy the AWS backend or establish a live Vercel URL. The connected Docker application below retains real login and receiving behavior.
+The published demo is at https://aws-warehouse-intake.vercel.app. This configuration does not deploy the AWS backend; the connected Docker application below keeps real login and receiving behavior.
+
+The console is framework-free JavaScript on purpose: it is served as static files with no build step, so the same files run behind the API container and on Vercel.
 
 ## Run locally
 
