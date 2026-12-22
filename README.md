@@ -4,6 +4,10 @@
 
 [![CI](https://github.com/helberjf/aws-warehouse-intake/actions/workflows/ci.yml/badge.svg)](https://github.com/helberjf/aws-warehouse-intake/actions/workflows/ci.yml) · **[Read-only demo](https://aws-warehouse-intake.vercel.app)** with 16 fictional warehouses, no sign-up.
 
+| Stock by warehouse                                                      | Receiving                                                                 |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| ![Stock by warehouse in the read-only demo](docs/images/demo-stock.jpg) | ![Receiving screen in the read-only demo](docs/images/demo-receiving.jpg) |
+
 ## Measured locally
 
 A five-minute run on the local Docker stack (5 Nov 2026) received 1,200 individually serialized packages across 16 warehouses, each through a real session, barcode lookup and receiving request. Details and the stopped saturation run are in [load testing across 16 warehouses](docs/load-16-warehouses.md).
