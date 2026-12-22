@@ -36,8 +36,8 @@ try {
         config.JWT_ISSUER && config.JWT_AUDIENCE
           ? createAuthenticator({
               environment: config.ENVIRONMENT,
-              issuer: config.JWT_ISSUER!,
-              audience: config.JWT_AUDIENCE!,
+              issuer: config.JWT_ISSUER,
+              audience: config.JWT_AUDIENCE,
               jwksUrl: config.JWT_JWKS_URL,
               localSecret: config.LOCAL_JWT_SECRET,
             })
