@@ -135,7 +135,9 @@ export class DynamoIntakeStore implements IntakeStore {
               : previous.revision
                 ? 'revision = :revision'
                 : 'attribute_exists(pk) AND attribute_not_exists(revision)',
-            ...(previous?.revision ? { ExpressionAttributeValues: { ':revision': previous.revision } } : {}),
+            ...(previous?.revision
+              ? { ExpressionAttributeValues: { ':revision': previous.revision as string } }
+              : {}),
           },
         },
         ...codes.map((code) => ({
