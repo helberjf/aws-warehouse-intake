@@ -8,9 +8,9 @@ const resources = await setupLocal(
   process.env.QUEUE_NAME ?? 'warehouse-local',
 );
 const store = new DynamoIntakeStore(resources.document, resources.tableName);
-await store.putWarehouse('DEMO', { warehouseId: 'WH-01', name: 'Galpão São Paulo', active: true });
-await store.putWarehouse('DEMO', { warehouseId: 'WH-02', name: 'Galpão Campinas', active: true });
-const seedActor = { subject: 'system:seed', displayName: 'Sistema de demonstração' };
+await store.putWarehouse('DEMO', { warehouseId: 'WH-01', name: 'Warehouse São Paulo', active: true });
+await store.putWarehouse('DEMO', { warehouseId: 'WH-02', name: 'Warehouse Campinas', active: true });
+const seedActor = { subject: 'system:seed', displayName: 'Demo system' };
 await store.putProduct(
   'DEMO',
   {

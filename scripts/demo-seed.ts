@@ -10,7 +10,7 @@ import { IdentityService, identityKeys } from '../src/identity/service.ts';
 import { verifyPassword, type PasswordHash } from '../src/identity/password.ts';
 import { ConflictError } from '../src/application/ports.ts';
 
-const actor = { subject: 'system:demo-seed', displayName: 'Carga de demonstração' };
+const actor = { subject: 'system:demo-seed', displayName: 'Demo seed' };
 const id = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/);
 const credentialFile = '.tokens/demo-logins.json';
 const textFile = '.tokens/dados-de-teste.txt';
@@ -102,26 +102,26 @@ async function main() {
         '\n',
     );
     const body = [
-      'DADOS LOCAIS PARA TESTE DO ARMAZÉM',
-      'Uso exclusivo no ambiente de demonstração.',
-      'Endereço: http://localhost:3000',
-      'Organização: DEMO',
+      'LOCAL TEST DATA FOR ARMAZÉM',
+      'For the demo environment only.',
+      'Address: http://localhost:3000',
+      'Organization: DEMO',
       '',
       ...credentials.flatMap((user) => [
-        `Usuário: ${user.username}`,
-        `Nome: ${user.displayName}`,
-        `Senha: ${user.passwordVerified ? user.password : 'não disponível ou alterada; conta existente preservada'}`,
-        `Galpões: ${user.warehouseIds.join(', ')}`,
-        `Perfil: ${user.roles.includes('admin') ? 'Gestor: cadastra produtos e consulta/recebe nos galpões autorizados' : 'Operador: consulta e recebe; não cadastra produtos'}`,
-        `Estado: ${user.status}`,
+        `Username: ${user.username}`,
+        `Name: ${user.displayName}`,
+        `Password: ${user.passwordVerified ? user.password : 'unavailable or changed; existing account kept'}`,
+        `Warehouses: ${user.warehouseIds.join(', ')}`,
+        `Role: ${user.roles.includes('admin') ? 'Manager: registers products, views stock and receives in authorized warehouses' : 'Operator: views stock and receives; cannot register products'}`,
+        `Status: ${user.status}`,
         '',
       ]),
-      'ETIQUETAS PARA LEITURA',
+      'LABELS TO SCAN',
       'http://localhost:3000/demo-barcodes.html',
-      'Produtos DEMO-* e códigos sintéticos; não são registros GS1.',
-      '16 galpões, 8 produtos e 48 recebimentos de exemplo.',
-      'Após o processamento:16 unidades de demonstração por galpão (256 no total).',
-      'As senhas deste arquivo não devem ser publicadas. Este arquivo é ignorado pelo Git.',
+      'DEMO-* products and codes are synthetic, not GS1 records.',
+      '16 warehouses, 8 products and 48 sample receipts.',
+      'After processing: 16 demo units per warehouse (256 in total).',
+      'Do not publish the passwords in this file. Git ignores it.',
     ];
     await writePrivateFile(textFile, body.join('\n') + '\n');
   }
@@ -147,13 +147,13 @@ async function main() {
     const users = [
       {
         username: 'gestor.teste',
-        displayName: 'Gestor de testes',
+        displayName: 'Test manager',
         warehouseIds: fixture.warehouses.map((w) => w.warehouseId),
         roles: ['admin', 'receiving'] as ('admin' | 'receiving')[],
       },
       {
         username: 'operador.teste',
-        displayName: 'Operador de testes',
+        displayName: 'Test operator',
         warehouseIds: ['WH-01', 'WH-02'],
         roles: ['receiving'] as ('admin' | 'receiving')[],
       },
@@ -174,7 +174,7 @@ async function main() {
         ...user,
         password,
         passwordVerified: false,
-        status: 'Aguardando criação',
+        status: 'Waiting to be created',
       };
       credentials.push(credential);
       // Persist generated secrets before creation so an interrupted seed can reuse them safely.
@@ -187,7 +187,7 @@ async function main() {
           password: password!,
         });
         credential.passwordVerified = true;
-        credential.status = 'Conta criada';
+        credential.status = 'Account created';
       } else {
         credential.warehouseIds = prior.principal.warehouseIds as string[];
         credential.roles = prior.principal.roles as ('admin' | 'receiving')[];
@@ -196,8 +196,8 @@ async function main() {
           password && prior.active && (await verifyPassword(password, prior.passwordHash as PasswordHash)),
         );
         credential.status = credential.passwordVerified
-          ? 'Conta existente preservada'
-          : 'Conta existente preservada; senha salva indisponível ou alterada';
+          ? 'Existing account kept'
+          : 'Existing account kept; saved password unavailable or changed';
         if (!credential.passwordVerified)
           warnings.push(
             `Existing account ${user.username} was preserved; recover credentials through an explicit administrator reset.`,
