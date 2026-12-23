@@ -1,6 +1,6 @@
 # AWS Warehouse Intake
 
-**A multi-warehouse receiving application with a Portuguese web console, DynamoDB, SQS and ECS/Fargate, without Lambda.** Sign in, register products, scan barcodes, receive stock and inspect each warehouse. Product creators and receiving operators are recorded automatically from authenticated identity.
+**A multi-warehouse receiving application with a web console, DynamoDB, SQS and ECS/Fargate, without Lambda.** Sign in, register products, scan barcodes, receive stock and inspect each warehouse. Product creators and receiving operators are recorded automatically from authenticated identity.
 
 [![CI](https://github.com/helberjf/aws-warehouse-intake/actions/workflows/ci.yml/badge.svg)](https://github.com/helberjf/aws-warehouse-intake/actions/workflows/ci.yml) · **[Read-only demo](https://aws-warehouse-intake.vercel.app)** with 16 fictional warehouses, no sign-up.
 
@@ -26,7 +26,7 @@ The repository includes the responsive frontend, password/session authentication
 ## Features
 
 - Username/password login, password changes, secure sessions and warehouse permissions.
-- Responsive product, receiving and stock screens in Portuguese.
+- Responsive product, receiving and stock screens.
 - Camera or USB/Bluetooth barcode lookup with automatic product, time and reference fields.
 - Immutable product-creator attribution and receiving-operator history.
 - Serialized units and bulk SKU quantities with optional lot codes.

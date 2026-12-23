@@ -17,7 +17,7 @@ The script requires `ENVIRONMENT=local` and a localhost/LocalStack emulator endp
 The resulting private files are:
 
 - `.tokens/demo-logins.json`: generated credentials and account metadata.
-- `.tokens/dados-de-teste.txt`: Portuguese sign-in instructions for the person testing the interface.
+- `.tokens/dados-de-teste.txt`: sign-in instructions for the person testing the interface.
 
 Both are ignored by Git. Passwords are randomly generated and are not printed to the terminal. An existing test account is preserved without resetting its password, permissions or sessions. When a saved password no longer matches an existing account, the report identifies that condition without resetting anything; use an explicit administrator recovery procedure. The pre-existing local `admin` account is not modified.
 

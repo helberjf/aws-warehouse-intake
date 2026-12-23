@@ -1,6 +1,6 @@
 # Browser interface, accounts and barcode receiving
 
-The Portuguese interface is served by the same API container at `/`. It provides sign-in, product registration, receiving history and stock by warehouse. Browser requests use the existing DynamoDB/SQS workflow; the frontend does not maintain a separate inventory database.
+The interface is served by the same API container at `/`. It provides sign-in, product registration, receiving history and stock by warehouse. Browser requests use the existing DynamoDB/SQS workflow; the frontend does not maintain a separate inventory database.
 
 ## Start locally
 
@@ -69,7 +69,7 @@ Existing records created before actor capture can have no creator or operator. T
 1. Register the product's internal SKU, name, tracking mode and optional barcode. SKU and barcode share a unique, case-sensitive code namespace within the organization. A conflicting code is rejected atomically; the same code can exist in a different organization.
 2. Select the destination warehouse on the receiving screen.
 3. Focus the code field and scan with a USB/Bluetooth reader that emulates a keyboard. Configure the device to send Enter after the code, or press Enter manually. The same field supports typing a code.
-4. Alternatively, select **Ler com a câmera** and allow the browser to use the camera. The decoder first tries the browser's `BarcodeDetector`, then a locally served ZXing decoder. Camera images remain in the browser; only the decoded code is sent to the API.
+4. Alternatively, select **Scan with the camera** and allow the browser to use the camera. The decoder first tries the browser's `BarcodeDetector`, then a locally served ZXing decoder. Camera images remain in the browser; only the decoded code is sent to the API.
 5. Confirm the resolved product. Bulk entries default to one unit and allow a different quantity and an optional lot. Serialized products require the unit's serial number: a model/product barcode cannot infer an individual serial number.
 6. Confirm the entry. Product code and tracking mode come from the catalog; the interface generates the UTC timestamp, business reference and HTTP idempotency key, while the server captures the operator and acceptance time.
 

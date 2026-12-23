@@ -15,7 +15,7 @@ npm ci
 npm run preview:frontend
 ```
 
-Open **http://127.0.0.1:4173** and select **Explorar demonstração**. The preview command first builds `dist/frontend`, then serves it on the loopback interface with the same security headers configured for Vercel. Stop the server with Ctrl+C. Docker and `.env` are not needed for this preview.
+Open **http://127.0.0.1:4173** and select **Explore the demo**. The preview command first builds `dist/frontend`, then serves it on the loopback interface with the same security headers configured for Vercel. Stop the server with Ctrl+C. Docker and `.env` are not needed for this preview.
 
 To verify the static publication separately:
 
