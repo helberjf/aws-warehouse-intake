@@ -1,22 +1,22 @@
 /** Synthetic, read-only interface data. No network, credentials or browser storage. */
 const actors = [
-  { subject: 'example-operator-1', displayName: 'Operadora de exemplo A' },
-  { subject: 'example-operator-2', displayName: 'Operador de exemplo B' },
+  { subject: 'example-operator-1', displayName: 'Sample operator A' },
+  { subject: 'example-operator-2', displayName: 'Sample operator B' },
 ];
 const warehouses = Array.from({ length: 16 }, (_, index) => ({
   warehouseId: `WH-${String(index + 1).padStart(2, '0')}`,
-  name: `Galpão ${String(index + 1).padStart(2, '0')} · Exemplo`,
+  name: `Warehouse ${String(index + 1).padStart(2, '0')} · Sample`,
   active: true,
 }));
 const definitions = [
-  ['DEMO-CAIXA', 'Caixa organizadora 40 L', '7899000000010', 'BULK'],
-  ['DEMO-CADERNO', 'Caderno A5 pautado', '7899000000027', 'BULK'],
-  ['DEMO-GARRAFA', 'Garrafa térmica 750 ml', '7899000000034', 'BULK'],
-  ['DEMO-CABO', 'Cabo USB-C 1 m', '7899000000041', 'BULK'],
-  ['DEMO-FERRAMENTAS', 'Kit de ferramentas 12 peças', '7899000000058', 'BULK'],
-  ['DEMO-ENVELOPE', 'Envelope acolchoado', '7899000000065', 'BULK'],
-  ['DEMO-FONE', 'Fone Bluetooth', '7899000000072', 'SERIALIZED'],
-  ['DEMO-COLETOR', 'Coletor de dados', '7899000000089', 'SERIALIZED'],
+  ['DEMO-CAIXA', 'Storage box 40 L', '7899000000010', 'BULK'],
+  ['DEMO-CADERNO', 'Ruled A5 notebook', '7899000000027', 'BULK'],
+  ['DEMO-GARRAFA', 'Insulated bottle 750 ml', '7899000000034', 'BULK'],
+  ['DEMO-CABO', 'USB-C cable 1 m', '7899000000041', 'BULK'],
+  ['DEMO-FERRAMENTAS', '12-piece tool kit', '7899000000058', 'BULK'],
+  ['DEMO-ENVELOPE', 'Padded envelope', '7899000000065', 'BULK'],
+  ['DEMO-FONE', 'Bluetooth headphones', '7899000000072', 'SERIALIZED'],
+  ['DEMO-COLETOR', 'Handheld data collector', '7899000000089', 'SERIALIZED'],
 ];
 const products = definitions.map(([skuId, name, barcode, trackingMode], index) => ({
   skuId,
@@ -37,7 +37,7 @@ const stock = Object.fromEntries(
           ? 3 + warehouseIndex + productIndex
           : (warehouseIndex + 2) * (productIndex + 1) * 25,
       ...(product.trackingMode === 'BULK'
-        ? { lotCode: `EXEMPLO-${String(warehouseIndex + 1).padStart(2, '0')}-A` }
+        ? { lotCode: `SAMPLE-${String(warehouseIndex + 1).padStart(2, '0')}-A` }
         : {}),
     })),
   ]),
@@ -53,7 +53,7 @@ const histories = Object.fromEntries(
       return Array.from({ length: units }, (_, unitIndex) => {
         const event = sequence++;
         const acceptedAt = new Date(Date.UTC(2026, 10, 6, 9, warehouseIndex, event * 30)).toISOString();
-        const reference = `EXEMPLO-${warehouse.warehouseId}-${product.skuId}-${unitIndex + 1}`;
+        const reference = `SAMPLE-${warehouse.warehouseId}-${product.skuId}-${unitIndex + 1}`;
         return {
           entryId: `${warehouseIndex + 1}-${productIndex + 1}-${unitIndex + 1}`,
           warehouseId: warehouse.warehouseId,
@@ -69,7 +69,7 @@ const histories = Object.fromEntries(
             externalReference: reference,
             occurredAt: acceptedAt,
             ...(product.trackingMode === 'SERIALIZED'
-              ? { serialNumber: `EXEMPLO-SN-${warehouse.warehouseId}-${product.skuId}-${unitIndex + 1}` }
+              ? { serialNumber: `SAMPLE-SN-${warehouse.warehouseId}-${product.skuId}-${unitIndex + 1}` }
               : { quantity: balance.quantity, lotCode: balance.lotCode }),
           },
         };
@@ -84,15 +84,14 @@ const histories = Object.fromEntries(
 
 export const previewVisitor = Object.freeze({
   subject: 'preview-visitor',
-  displayName: 'Visitante da demonstração',
-  organizationId: 'Organização de exemplo',
+  displayName: 'Demo visitor',
+  organizationId: 'Sample organization',
   producerId: 'preview-only',
   warehouseIds: Object.freeze(warehouses.map((warehouse) => warehouse.warehouseId)),
   roles: Object.freeze(['preview']),
 });
 export const previewExampleCodes = Object.freeze({ bulk: '7899000000010', serialized: '7899000000072' });
-export const readOnlyMessage =
-  'Esta demonstração é somente leitura. Nenhum cadastro ou recebimento pode ser gravado.';
+export const readOnlyMessage = 'This demo is read-only. No product or receipt can be saved.';
 
 function fail(status, message) {
   const error = new Error(message);
@@ -101,15 +100,15 @@ function fail(status, message) {
 }
 function page(items, url, scope) {
   const limit = Number(url.searchParams.get('limit') ?? 50);
-  if (!Number.isInteger(limit) || limit < 1 || limit > 100) fail(400, 'Limite de consulta inválido.');
+  if (!Number.isInteger(limit) || limit < 1 || limit > 100) fail(400, 'Invalid query limit.');
   let start = 0;
   const cursor = url.searchParams.get('cursor');
   if (cursor) {
     const prefix = `${scope}:`;
     if (!cursor.startsWith(prefix) || !/^\d+$/.test(cursor.slice(prefix.length)))
-      fail(400, 'Cursor de demonstração inválido.');
+      fail(400, 'Invalid demo cursor.');
     start = Number(cursor.slice(prefix.length));
-    if (!Number.isSafeInteger(start) || start > items.length) fail(400, 'Cursor de demonstração inválido.');
+    if (!Number.isSafeInteger(start) || start > items.length) fail(400, 'Invalid demo cursor.');
   }
   return {
     items: items.slice(start, start + limit),
@@ -120,7 +119,7 @@ function page(items, url, scope) {
 export async function previewRequest(path, options = {}) {
   if ((options.method ?? 'GET').toUpperCase() !== 'GET') fail(403, readOnlyMessage);
   if (typeof path !== 'string' || !path.startsWith('/') || path.startsWith('//'))
-    fail(400, 'Consulta de demonstração inválida.');
+    fail(400, 'Invalid demo request.');
   const url = new URL(path, 'https://preview.invalid');
   let result;
   if (url.pathname === '/warehouses') result = { items: warehouses };
@@ -128,12 +127,12 @@ export async function previewRequest(path, options = {}) {
   else if (url.pathname === '/products/lookup') {
     const code = url.searchParams.get('code')?.trim();
     result = products.find((product) => product.skuId === code || product.barcode === code);
-    if (!result) fail(404, 'Código não encontrado no catálogo de demonstração.');
+    if (!result) fail(404, 'Code not found in the demo catalog.');
   } else {
     const match = /^\/warehouses\/([^/]+)\/(stock|receiving-entries)(?:\/([^/]+))?$/.exec(url.pathname);
-    if (!match) fail(404, 'Consulta não disponível na demonstração.');
+    if (!match) fail(404, 'Request not available in the demo.');
     const warehouse = decodeURIComponent(match[1]);
-    if (!Object.hasOwn(stock, warehouse)) fail(404, 'Galpão não encontrado na demonstração.');
+    if (!Object.hasOwn(stock, warehouse)) fail(404, 'Warehouse not found in the demo.');
     if (match[2] === 'stock') {
       const sku = match[3] && decodeURIComponent(match[3]);
       result = page(
@@ -143,7 +142,7 @@ export async function previewRequest(path, options = {}) {
       );
     } else if (match[3]) {
       result = histories[warehouse].find((entry) => entry.entryId === decodeURIComponent(match[3]));
-      if (!result) fail(404, 'Entrada não encontrada na demonstração.');
+      if (!result) fail(404, 'Receipt not found in the demo.');
     } else result = page(histories[warehouse], url, `history-${warehouse}`);
   }
   // Consumer edits cannot mutate the shared fixture data.

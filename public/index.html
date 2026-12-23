@@ -1,46 +1,40 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#142c34" />
-    <meta name="description" content="Cadastro de produtos, recebimento e estoque de cada galpão." />
-    <title>Armazém · Gestão de recebimentos</title>
+    <meta name="description" content="Product catalog, receiving and stock for each warehouse." />
+    <title>Armazém · Receiving management</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/styles.css" />
     <script type="module" src="/app.js"></script>
   </head>
   <body>
-    <a class="skip-link" href="#main">Pular para o conteúdo</a>
+    <a class="skip-link" href="#main">Skip to content</a>
     <div id="app">
       <main id="main" class="boot" aria-busy="true">
         <span class="brand-mark">A</span>
-        <p>Preparando seu armazém…</p>
+        <p>Preparing your warehouse…</p>
       </main>
     </div>
     <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
     <dialog id="camera-dialog" aria-labelledby="camera-title">
       <div class="dialog-heading">
         <div>
-          <p class="eyebrow">LEITURA DE PRODUTO</p>
-          <h2 id="camera-title">Aponte para o código de barras</h2>
+          <p class="eyebrow">PRODUCT SCAN</p>
+          <h2 id="camera-title">Point at the barcode</h2>
         </div>
-        <button class="icon-button" id="camera-close" aria-label="Fechar câmera" type="button">×</button>
+        <button class="icon-button" id="camera-close" aria-label="Close camera" type="button">×</button>
       </div>
       <div class="camera-stage">
-        <video
-          id="camera-video"
-          autoplay
-          muted
-          playsinline
-          aria-label="Imagem da câmera para leitura"
-        ></video>
+        <video id="camera-video" autoplay muted playsinline aria-label="Camera image for scanning"></video>
         <div class="scan-frame" aria-hidden="true"></div>
       </div>
       <p id="camera-message" class="muted" role="status">
-        A câmera só é usada durante a leitura. Nenhuma imagem é enviada.
+        The camera is only used while scanning. No image is sent.
       </p>
-      <button id="camera-cancel" class="button button-secondary" type="button">Voltar à digitação</button>
+      <button id="camera-cancel" class="button button-secondary" type="button">Back to typing</button>
     </dialog>
   </body>
 </html>

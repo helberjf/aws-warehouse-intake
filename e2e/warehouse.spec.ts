@@ -69,7 +69,7 @@ test('catalog audit, USB-style scan, receiving and stock per warehouse work thro
   expect(body.externalReference).toMatch(/^RECEB-/);
   expect(Math.abs(Date.now() - Date.parse(body.occurredAt))).toBeLessThan(30000);
   expect(body.recordedBy).toBeUndefined();
-  await expect(page.locator('.success-card')).toContainText('Entrada concluída', { timeout: 45000 });
+  await expect(page.locator('.success-card')).toContainText('Receipt completed', { timeout: 45000 });
   await expect(page.locator('.success-card')).toContainText('Operador de teste');
   await page.locator('[data-view="stock"]').click();
   await page.locator('#stock-sku').fill(sku);
@@ -103,7 +103,7 @@ test('mobile operator has warehouse restrictions and cannot register catalog pro
   await page.locator('[data-view="receiving"]').click();
   await page.locator('#scan-code').fill('unknown-product-code');
   await page.locator('#scan-code').press('Enter');
-  await expect(page.locator('#lookup-error')).toContainText('Código não encontrado');
+  await expect(page.locator('#lookup-error')).toContainText('Code not found');
   await expect(page.locator('#save-receipt')).toHaveCount(0);
   await page.screenshot({ path: info.outputPath('receiving-mobile.png'), fullPage: true });
 });
@@ -232,7 +232,7 @@ test('uncertain HTTP completion retries original body and key without a second s
   await page.reload();
   await page.locator('[data-view="receiving"]').click();
   await page.locator('#retry-receipt').click();
-  await expect(page.locator('.success-card')).toContainText('Entrada concluída', { timeout: 45000 });
+  await expect(page.locator('.success-card')).toContainText('Receipt completed', { timeout: 45000 });
   expect(requests).toHaveLength(2);
   expect(requests[0]).toEqual(requests[1]);
   const stock = await (await page.request.get('/warehouses/WH-01/stock/BULK-001?limit=100')).json();

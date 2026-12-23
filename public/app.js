@@ -29,12 +29,12 @@ const esc = (value) =>
     /[&<>"']/g,
     (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
   );
-const number = (value) => new Intl.NumberFormat('pt-BR').format(value ?? 0);
+const number = (value) => new Intl.NumberFormat('en-US').format(value ?? 0);
 const date = (value) =>
   value
-    ? new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(value))
+    ? new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value))
     : '—';
-const nameOf = (actor) => actor?.displayName || actor?.subject || 'Registro anterior à auditoria';
+const nameOf = (actor) => actor?.displayName || actor?.subject || 'Recorded before auditing';
 const state = {
   user: null,
   csrfToken: null,
@@ -58,7 +58,7 @@ const canInspectProducts = () => isPreview || isAdmin();
 const warehouseName = () =>
   state.warehouses.find((w) => w.warehouseId === state.warehouseId)?.name ||
   state.warehouseId ||
-  'Nenhum galpão';
+  'No warehouse';
 const productName = (sku) => state.products.find((p) => p.skuId === sku)?.name || sku;
 const scanner = new CameraScanner(document.querySelector('#camera-video'));
 const cameraDialog = document.querySelector('#camera-dialog');
@@ -81,13 +81,13 @@ class ApiError extends Error {
   }
 }
 const errors = {
-  400: 'Confira os campos preenchidos.',
-  401: 'Sua sessão expirou. Entre novamente.',
-  403: 'Você não tem permissão para esta ação.',
-  404: 'Não encontramos esse registro.',
-  409: 'Os dados conflitam com um registro existente. Confira o código, a referência e o tipo de controle.',
-  413: 'Os dados excedem o tamanho permitido.',
-  429: 'Muitas tentativas. Aguarde alguns minutos antes de tentar novamente.',
+  400: 'Check the fields you filled in.',
+  401: 'Your session expired. Sign in again.',
+  403: 'You are not allowed to do this.',
+  404: 'We could not find that record.',
+  409: 'This conflicts with an existing record. Check the code, the reference and the tracking type.',
+  413: 'The data is larger than allowed.',
+  429: 'Too many attempts. Wait a few minutes before trying again.',
 };
 async function api(path, options = {}) {
   if (isPreview) return preview.previewRequest(path, options);
@@ -104,12 +104,12 @@ async function api(path, options = {}) {
       signal: AbortSignal.timeout(25000),
     });
   } catch {
-    throw new ApiError(0, 'Não foi possível confirmar a resposta. Verifique a conexão e tente novamente.');
+    throw new ApiError(0, 'We could not confirm the response. Check your connection and try again.');
   }
   if (!response.ok)
     throw new ApiError(
       response.status,
-      errors[response.status] || 'O serviço não respondeu como esperado. Tente novamente em instantes.',
+      errors[response.status] || 'The service did not respond as expected. Try again in a moment.',
     );
   if (response.status === 204) return null;
   return response.json();
@@ -123,7 +123,7 @@ function showFailure(error, element) {
     state.user = null;
     state.csrfToken = null;
     closeCamera();
-    renderLogin('Sua sessão expirou. Entre novamente para continuar.');
+    renderLogin('Your session expired. Sign in again to continue.');
   }
 }
 function setButton(button, busy, text) {
@@ -135,9 +135,9 @@ function empty(title, message, action = '') {
 }
 function badge(status) {
   const map = {
-    ACCEPTED: ['Em processamento', 'badge-warn'],
-    APPLIED: ['Concluída', ''],
-    REJECTED: ['Não aplicada', 'badge-error'],
+    ACCEPTED: ['Processing', 'badge-warn'],
+    APPLIED: ['Completed', ''],
+    REJECTED: ['Not applied', 'badge-error'],
   };
   const [text, cls] = map[status] ?? [status, 'badge-neutral'];
   return `<span class="badge ${cls}">${esc(text)}</span>`;
@@ -171,29 +171,29 @@ function restoreReceipt() {
 function renderLogin(message = '') {
   if (isPreview) return renderPreviewLanding(message);
   state.sequence++;
-  document.title = 'Entrar · Armazém';
-  root.innerHTML = `<div class="login-layout"><section class="login-story" aria-label="Armazém"><div class="brand"><span class="brand-mark">A</span><div>armazém<div class="brand-subtitle">GESTÃO DE RECEBIMENTOS</div></div></div><div class="login-story-content"><p class="eyebrow">DA CHEGADA AO ESTOQUE</p><h1>Cada entrada.<br>Cada produto.<br><span>Tudo no lugar.</span></h1><p>Uma visão clara dos seus galpões, com recebimentos organizados e responsabilidade em cada registro.</p><div class="login-feature">${icon('barcode')}Leia o código. Encontre o produto.</div><div class="login-feature">${icon('stock')}Acompanhe o estoque por galpão.</div><div class="login-feature">${icon('shield')}Saiba quem registrou cada entrada.</div></div><div class="login-footer">ARMAZÉM / CONTROLE QUE ACOMPANHA A OPERAÇÃO</div></section><main id="main" class="login-pane"><div class="login-box"><div class="brand login-mobile-brand"><span class="brand-mark">A</span><div>armazém<div class="brand-subtitle">GESTÃO DE RECEBIMENTOS</div></div></div><span class="login-label">${icon('shield')} ACESSO À OPERAÇÃO</span><h2>Bem-vindo de volta</h2><p class="muted">Entre com sua conta para acessar os galpões da sua organização.</p><form id="login-form"><div id="login-error" class="alert alert-error" role="alert" ${message ? '' : 'hidden'}>${esc(message)}</div><div class="field"><label for="organization">Organização</label><input id="organization" name="organizationId" autocomplete="organization" required maxlength="64" placeholder="Código da organização" /></div><div class="field"><label for="username">Usuário</label><input id="username" name="username" autocomplete="username" required maxlength="128" placeholder="Seu usuário" /></div><div class="field"><label for="password">Senha</label><div class="password-toggle"><input id="password" name="password" type="password" autocomplete="current-password" required maxlength="128" placeholder="Sua senha" /><button type="button" id="show-password" class="icon-button" aria-label="Mostrar senha">${icon('eye')}</button></div></div><button id="login-submit" class="button button-primary" type="submit">Entrar na operação ${icon('arrow')}</button></form><p class="login-note">Ainda não tem acesso ou esqueceu a senha?<br>Solicite ao administrador da sua organização.</p></div></main></div>`;
+  document.title = 'Sign in · Armazém';
+  root.innerHTML = `<div class="login-layout"><section class="login-story" aria-label="Armazém"><div class="brand"><span class="brand-mark">A</span><div>armazém<div class="brand-subtitle">RECEIVING MANAGEMENT</div></div></div><div class="login-story-content"><p class="eyebrow">FROM ARRIVAL TO STOCK</p><h1>Every receipt.<br>Every product.<br><span>All in place.</span></h1><p>A clear view of your warehouses, with organized receiving and a name on every record.</p><div class="login-feature">${icon('barcode')}Scan the code. Find the product.</div><div class="login-feature">${icon('stock')}Follow stock by warehouse.</div><div class="login-feature">${icon('shield')}Know who recorded each receipt.</div></div><div class="login-footer">ARMAZÉM / CONTROL THAT KEEPS UP WITH OPERATIONS</div></section><main id="main" class="login-pane"><div class="login-box"><div class="brand login-mobile-brand"><span class="brand-mark">A</span><div>armazém<div class="brand-subtitle">RECEIVING MANAGEMENT</div></div></div><span class="login-label">${icon('shield')} OPERATIONS ACCESS</span><h2>Welcome back</h2><p class="muted">Sign in to access your organization's warehouses.</p><form id="login-form"><div id="login-error" class="alert alert-error" role="alert" ${message ? '' : 'hidden'}>${esc(message)}</div><div class="field"><label for="organization">Organization</label><input id="organization" name="organizationId" autocomplete="organization" required maxlength="64" placeholder="Organization code" /></div><div class="field"><label for="username">Username</label><input id="username" name="username" autocomplete="username" required maxlength="128" placeholder="Your username" /></div><div class="field"><label for="password">Password</label><div class="password-toggle"><input id="password" name="password" type="password" autocomplete="current-password" required maxlength="128" placeholder="Your password" /><button type="button" id="show-password" class="icon-button" aria-label="Show password">${icon('eye')}</button></div></div><button id="login-submit" class="button button-primary" type="submit">Sign in ${icon('arrow')}</button></form><p class="login-note">No access yet, or forgot your password?<br>Ask your organization's administrator.</p></div></main></div>`;
   document.querySelector('#show-password').addEventListener('click', () => {
     const input = document.querySelector('#password');
     const hidden = input.type === 'password';
     input.type = hidden ? 'text' : 'password';
     document
       .querySelector('#show-password')
-      .setAttribute('aria-label', hidden ? 'Ocultar senha' : 'Mostrar senha');
+      .setAttribute('aria-label', hidden ? 'Hide password' : 'Show password');
   });
   document.querySelector('#login-form').addEventListener('submit', async (event) => {
     event.preventDefault();
     const button = document.querySelector('#login-submit');
-    setButton(button, true, 'Entrando…');
+    setButton(button, true, 'Signing in…');
     document.querySelector('#login-error').hidden = true;
     try {
       const data = Object.fromEntries(new FormData(event.currentTarget));
       await api('/auth/login', { method: 'POST', body: JSON.stringify(data) });
       await startSession();
     } catch (error) {
-      if (error.status === 401) error.message = 'Organização, usuário ou senha inválidos.';
+      if (error.status === 401) error.message = 'Invalid organization, username or password.';
       showFailure(error, document.querySelector('#login-error'));
-      setButton(button, false, 'Entrar na operação');
+      setButton(button, false, 'Sign in');
     }
   });
 }
@@ -213,11 +213,11 @@ async function startSession() {
 
 function renderPreviewLanding(message = '') {
   state.sequence++;
-  document.title = 'Demonstração · Armazém';
-  root.innerHTML = `<div class="login-layout preview-mode"><section class="login-story" aria-label="Armazém"><div class="brand"><span class="brand-mark">A</span><div>armazém<div class="brand-subtitle">GESTÃO DE RECEBIMENTOS</div></div></div><div class="login-story-content"><p class="eyebrow">CONHEÇA A INTERFACE</p><h1>Uma visão clara.<br>De cada produto.<br><span>Em cada galpão.</span></h1><p>Explore o catálogo, os recebimentos e o estoque em um ambiente ilustrativo, preparado para apresentar a operação.</p><div class="login-feature">${icon('stock')}16 galpões para explorar</div><div class="login-feature">${icon('barcode')}Consulta por código de barras</div><div class="login-feature">${icon('user')}Histórico com responsáveis fictícios</div></div><div class="login-footer">DEMONSTRAÇÃO · DADOS FICTÍCIOS · SOMENTE LEITURA</div></section><main id="main" class="login-pane"><div class="login-box"><div class="brand login-mobile-brand"><span class="brand-mark">A</span><div>armazém<div class="brand-subtitle">GESTÃO DE RECEBIMENTOS</div></div></div><span class="login-label">${icon('eye')} DEMONSTRAÇÃO DA INTERFACE</span><h2>Conheça o Armazém</h2><p class="muted">Navegue pelos galpões, consulte produtos e veja como funciona o recebimento. Todos os dados apresentados são fictícios.</p>${message ? `<div class="alert alert-error" role="alert">${esc(message)}</div>` : ''}<button id="explore-preview" class="button button-primary" type="button">Explorar demonstração ${icon('arrow')}</button><div class="preview-landing-note"><strong>Sem conta, senha ou gravação de dados.</strong><p>Esta prévia é somente leitura. Login real, cadastros e entradas serão habilitados quando a operação estiver conectada à AWS.</p></div></div></main></div>`;
+  document.title = 'Demo · Armazém';
+  root.innerHTML = `<div class="login-layout preview-mode"><section class="login-story" aria-label="Armazém"><div class="brand"><span class="brand-mark">A</span><div>armazém<div class="brand-subtitle">RECEIVING MANAGEMENT</div></div></div><div class="login-story-content"><p class="eyebrow">EXPLORE THE INTERFACE</p><h1>A clear view.<br>Of every product.<br><span>In every warehouse.</span></h1><p>Explore the catalog, receiving and stock in a sample environment built to show how the operation works.</p><div class="login-feature">${icon('stock')}16 warehouses to explore</div><div class="login-feature">${icon('barcode')}Barcode lookup</div><div class="login-feature">${icon('user')}History with fictional operators</div></div><div class="login-footer">DEMO · FICTIONAL DATA · READ-ONLY</div></section><main id="main" class="login-pane"><div class="login-box"><div class="brand login-mobile-brand"><span class="brand-mark">A</span><div>armazém<div class="brand-subtitle">RECEIVING MANAGEMENT</div></div></div><span class="login-label">${icon('eye')} INTERFACE DEMO</span><h2>Meet Armazém</h2><p class="muted">Browse the warehouses, look up products and see how receiving works. All the data shown is fictional.</p>${message ? `<div class="alert alert-error" role="alert">${esc(message)}</div>` : ''}<button id="explore-preview" class="button button-primary" type="button">Explore the demo ${icon('arrow')}</button><div class="preview-landing-note"><strong>No account, no password, nothing saved.</strong><p>This preview is read-only. Real sign-in, product registration and receiving are available when the app is connected to AWS.</p></div></div></main></div>`;
   document.querySelector('#explore-preview').addEventListener('click', async () => {
     const button = document.querySelector('#explore-preview');
-    setButton(button, true, 'Abrindo demonstração…');
+    setButton(button, true, 'Opening the demo…');
     try {
       await startSession();
     } catch (error) {
@@ -227,16 +227,16 @@ function renderPreviewLanding(message = '') {
 }
 function shell() {
   const pages = {
-    stock: 'Estoque',
-    receiving: 'Entradas',
-    products: 'Produtos',
-    account: isPreview ? 'Sobre a prévia' : 'Minha conta',
+    stock: 'Stock',
+    receiving: 'Receiving',
+    products: 'Products',
+    account: isPreview ? 'About this preview' : 'My account',
   };
-  root.innerHTML = `<div class="app-layout${isPreview ? ' preview-mode' : ''}"><aside class="sidebar" aria-label="Menu principal"><div class="brand"><span class="brand-mark">A</span><div>armazém<div class="brand-subtitle">CONTROLE DA OPERAÇÃO</div></div></div><p class="nav-caption">ESPAÇO DE TRABALHO</p><nav class="nav-list">${[
-    ['stock', 'stock', 'Estoque'],
-    ['receiving', 'receive', 'Entradas'],
-    ['products', 'box', 'Produtos'],
-    ['account', 'user', isPreview ? 'Sobre a prévia' : 'Minha conta'],
+  root.innerHTML = `<div class="app-layout${isPreview ? ' preview-mode' : ''}"><aside class="sidebar" aria-label="Main menu"><div class="brand"><span class="brand-mark">A</span><div>armazém<div class="brand-subtitle">OPERATIONS CONTROL</div></div></div><p class="nav-caption">WORKSPACE</p><nav class="nav-list">${[
+    ['stock', 'stock', 'Stock'],
+    ['receiving', 'receive', 'Receiving'],
+    ['products', 'box', 'Products'],
+    ['account', 'user', isPreview ? 'About this preview' : 'My account'],
   ]
     .map(
       ([view, symbol, label]) =>
@@ -244,7 +244,7 @@ function shell() {
     )
     .join(
       '',
-    )}</nav><div class="sidebar-bottom"><p class="sidebar-help">Uma operação organizada<br>começa com um bom registro.</p><div class="profile"><div class="avatar">${esc((state.user.displayName || state.user.subject).slice(0, 2).toUpperCase())}</div><div><div class="profile-name">${esc(state.user.displayName || state.user.subject)}</div><div class="profile-role">${isPreview ? 'Visitante · somente leitura' : isAdmin() ? 'Administrador' : 'Operador de recebimentos'}</div></div></div></div></aside><div class="workspace">${isPreview ? `<div class="preview-banner" role="note">${icon('eye')}<span>Demonstração · dados fictícios · somente leitura</span></div>` : ''}<header class="topbar"><div class="breadcrumb"><span>${esc(state.user.organizationId)}</span><span class="separator">/</span><strong>${pages[state.view]}</strong></div><div class="topbar-actions"><span class="session-tag"><span class="status-dot"></span>${isPreview ? 'Prévia estática' : 'Sessão protegida'}</span><label class="warehouse-switch">${icon('stock')}<select id="warehouse-select" aria-label="Galpão selecionado">${state.warehouses.length ? state.warehouses.map((w) => `<option value="${esc(w.warehouseId)}" ${w.warehouseId === state.warehouseId ? 'selected' : ''}>${esc(w.name || w.warehouseId)}${w.active ? '' : ' · Inativo'}</option>`).join('') : '<option value="">Nenhum galpão</option>'}</select></label><button type="button" class="icon-button" id="logout" aria-label="${isPreview ? 'Voltar à apresentação' : 'Sair da conta'}" title="${isPreview ? 'Voltar à apresentação' : 'Sair'}">${icon('logout')}</button></div></header><main id="main" class="content" tabindex="-1"></main></div></div>`;
+    )}</nav><div class="sidebar-bottom"><p class="sidebar-help">A well-run operation<br>starts with good records.</p><div class="profile"><div class="avatar">${esc((state.user.displayName || state.user.subject).slice(0, 2).toUpperCase())}</div><div><div class="profile-name">${esc(state.user.displayName || state.user.subject)}</div><div class="profile-role">${isPreview ? 'Visitor · read-only' : isAdmin() ? 'Administrator' : 'Receiving operator'}</div></div></div></div></aside><div class="workspace">${isPreview ? `<div class="preview-banner" role="note">${icon('eye')}<span>Demo · fictional data · read-only</span></div>` : ''}<header class="topbar"><div class="breadcrumb"><span>${esc(state.user.organizationId)}</span><span class="separator">/</span><strong>${pages[state.view]}</strong></div><div class="topbar-actions"><span class="session-tag"><span class="status-dot"></span>${isPreview ? 'Static preview' : 'Secure session'}</span><label class="warehouse-switch">${icon('stock')}<select id="warehouse-select" aria-label="Selected warehouse">${state.warehouses.length ? state.warehouses.map((w) => `<option value="${esc(w.warehouseId)}" ${w.warehouseId === state.warehouseId ? 'selected' : ''}>${esc(w.name || w.warehouseId)}${w.active ? '' : ' · Inactive'}</option>`).join('') : '<option value="">No warehouse</option>'}</select></label><button type="button" class="icon-button" id="logout" aria-label="${isPreview ? 'Back to the introduction' : 'Sign out'}" title="${isPreview ? 'Back to the introduction' : 'Sign out'}">${icon('logout')}</button></div></header><main id="main" class="content" tabindex="-1"></main></div></div>`;
   document
     .querySelectorAll('[data-view]')
     .forEach((button) => button.addEventListener('click', () => navigate(button.dataset.view)));
@@ -277,7 +277,7 @@ async function navigate(view) {
   state.sequence++;
   const sequence = state.sequence;
   shell();
-  document.title = `${{ stock: 'Estoque', receiving: 'Entradas', products: 'Produtos', account: isPreview ? 'Sobre a prévia' : 'Minha conta' }[view]} · Armazém`;
+  document.title = `${{ stock: 'Stock', receiving: 'Receiving', products: 'Products', account: isPreview ? 'About this preview' : 'My account' }[view]} · Armazém`;
   if (view === 'stock') {
     renderStock();
     await loadStock(false, sequence);
@@ -292,12 +292,12 @@ async function navigate(view) {
 function renderStock() {
   document.querySelector('#main').innerHTML =
     pageHeader(
-      'VISIBILIDADE DA OPERAÇÃO',
-      'Estoque por galpão',
-      'Consulte os produtos disponíveis e o saldo de cada lote.',
-      `<button class="button button-primary" id="new-receipt">${icon(isPreview ? 'eye' : 'plus')} ${isPreview ? 'Explorar recebimento' : 'Registrar entrada'}</button>`,
+      'OPERATIONS VISIBILITY',
+      'Stock by warehouse',
+      'See the available products and the balance of each lot.',
+      `<button class="button button-primary" id="new-receipt">${icon(isPreview ? 'eye' : 'plus')} ${isPreview ? 'Explore receiving' : 'Record receipt'}</button>`,
     ) +
-    `<div class="stats"><article class="stat-card"><div><div class="stat-label">Galpão selecionado</div><div class="stat-value" id="stock-warehouse">${esc(state.warehouseId || '—')}</div><div class="stat-detail">${esc(warehouseName())}</div></div><div class="stat-icon">${icon('stock')}</div></article><article class="stat-card"><div><div class="stat-label">Unidades listadas</div><div class="stat-value" id="stock-units">—</div><div class="stat-detail">Soma das linhas carregadas</div></div><div class="stat-icon">${icon('box')}</div></article><article class="stat-card"><div><div class="stat-label">Linhas nesta consulta</div><div class="stat-value" id="stock-lines">—</div><div class="stat-detail">Um registro por produto e lote</div></div><div class="stat-icon">${icon('barcode')}</div></article></div><section class="panel"><div class="panel-header"><div><h2>Produtos em estoque</h2><p>${esc(warehouseName())} · Consulte outro galpão no seletor acima</p></div><button class="button button-secondary" id="refresh-stock">${icon('refresh')} Atualizar</button></div><div class="toolbar"><form id="stock-search" class="search-form"><div class="search-wrap">${icon('search')}<input class="input" name="skuId" id="stock-sku" aria-label="Buscar estoque por SKU" placeholder="Filtrar pelo SKU exato" value="${esc(state.stockFilter)}" maxlength="64" /></div><button class="button button-secondary" type="submit">Buscar</button></form><p class="inventory-caption">Saldo por produto e lote</p></div><div id="stock-table"><div class="loading" role="status">Consultando o estoque…</div></div></section><p class="section-note">${icon('info')}O saldo considera as entradas concluídas. A consulta geral pode levar alguns instantes para refletir uma nova entrada.</p>`;
+    `<div class="stats"><article class="stat-card"><div><div class="stat-label">Selected warehouse</div><div class="stat-value" id="stock-warehouse">${esc(state.warehouseId || '—')}</div><div class="stat-detail">${esc(warehouseName())}</div></div><div class="stat-icon">${icon('stock')}</div></article><article class="stat-card"><div><div class="stat-label">Units listed</div><div class="stat-value" id="stock-units">—</div><div class="stat-detail">Sum of the loaded rows</div></div><div class="stat-icon">${icon('box')}</div></article><article class="stat-card"><div><div class="stat-label">Rows in this view</div><div class="stat-value" id="stock-lines">—</div><div class="stat-detail">One record per product and lot</div></div><div class="stat-icon">${icon('barcode')}</div></article></div><section class="panel"><div class="panel-header"><div><h2>Products in stock</h2><p>${esc(warehouseName())} · Pick another warehouse in the selector above</p></div><button class="button button-secondary" id="refresh-stock">${icon('refresh')} Refresh</button></div><div class="toolbar"><form id="stock-search" class="search-form"><div class="search-wrap">${icon('search')}<input class="input" name="skuId" id="stock-sku" aria-label="Search stock by SKU" placeholder="Filter by exact SKU" value="${esc(state.stockFilter)}" maxlength="64" /></div><button class="button button-secondary" type="submit">Search</button></form><p class="inventory-caption">Balance by product and lot</p></div><div id="stock-table"><div class="loading" role="status">Loading stock…</div></div></section><p class="section-note">${icon('info')}The balance counts completed receipts. A new receipt can take a moment to appear in this view.</p>`;
   document.querySelector('#new-receipt').addEventListener('click', () => navigate('receiving'));
   document.querySelector('#refresh-stock').addEventListener('click', () => loadStock());
   document.querySelector('#stock-search').addEventListener('submit', (event) => {
@@ -312,15 +312,15 @@ async function loadStock(more = false, sequence = state.sequence) {
   if (!table) return;
   if (!state.warehouseId) {
     table.innerHTML = empty(
-      'Nenhum galpão disponível',
-      'Peça ao administrador acesso a um galpão para consultar o estoque.',
+      'No warehouse available',
+      'Ask your administrator for access to a warehouse to see its stock.',
     );
     return;
   }
   if (!more) {
     state.stock = [];
     state.stockCursor = undefined;
-    table.innerHTML = '<div class="loading" role="status">Consultando o estoque…</div>';
+    table.innerHTML = '<div class="loading" role="status">Loading stock…</div>';
   }
   const moreButton = document.querySelector('#more-stock');
   if (moreButton) moreButton.disabled = true;
@@ -335,17 +335,17 @@ async function loadStock(more = false, sequence = state.sequence) {
     );
     document.querySelector('#stock-lines').textContent = number(state.stock.length);
     table.innerHTML = state.stock.length
-      ? `<div class="table-scroll"><table><thead><tr><th>Produto</th><th>SKU</th><th>Lote</th><th>Quantidade</th><th>Galpão</th></tr></thead><tbody>${state.stock.map((row) => `<tr><td><div class="product-cell"><span class="product-symbol">${icon('box')}</span><div class="primary-text">${esc(productName(row.skuId))}</div></div></td><td class="mono">${esc(row.skuId)}</td><td>${esc(row.lotCode || 'Sem lote')}</td><td><span class="quantity">${number(row.quantity)}</span><span class="secondary-text"> un.</span></td><td><span class="badge badge-neutral">${esc(state.warehouseId)}</span></td></tr>`).join('')}</tbody></table></div><div class="table-footer"><span>${number(state.stock.length)} linhas carregadas${page.cursor ? ' · Há mais resultados' : ''}</span>${page.cursor ? '<button type="button" id="more-stock" class="button button-quiet">Carregar mais</button>' : '<span>Fim da consulta</span>'}</div>`
+      ? `<div class="table-scroll"><table><thead><tr><th>Product</th><th>SKU</th><th>Lot</th><th>Quantity</th><th>Warehouse</th></tr></thead><tbody>${state.stock.map((row) => `<tr><td><div class="product-cell"><span class="product-symbol">${icon('box')}</span><div class="primary-text">${esc(productName(row.skuId))}</div></div></td><td class="mono">${esc(row.skuId)}</td><td>${esc(row.lotCode || 'No lot')}</td><td><span class="quantity">${number(row.quantity)}</span><span class="secondary-text"> units</span></td><td><span class="badge badge-neutral">${esc(state.warehouseId)}</span></td></tr>`).join('')}</tbody></table></div><div class="table-footer"><span>${number(state.stock.length)} rows loaded${page.cursor ? ' · More results available' : ''}</span>${page.cursor ? '<button type="button" id="more-stock" class="button button-quiet">Load more</button>' : '<span>End of results</span>'}</div>`
       : empty(
-          'Este estoque ainda está vazio',
+          'This stock is still empty',
           state.stockFilter
-            ? 'Nenhum saldo para o SKU informado neste galpão.'
-            : 'Registre uma entrada para começar a acompanhar os produtos deste galpão.',
+            ? 'No balance for that SKU in this warehouse.'
+            : 'Record a receipt to start tracking products in this warehouse.',
         );
     document.querySelector('#more-stock')?.addEventListener('click', () => loadStock(true));
   } catch (error) {
     if (sequence === state.sequence && request === state.stockRequest) {
-      table.innerHTML = empty('Não foi possível consultar', error.message);
+      table.innerHTML = empty('Could not load stock', error.message);
       showFailure(error);
     }
   }
@@ -354,31 +354,29 @@ function renderProducts(formProduct) {
   const main = document.querySelector('#main');
   main.innerHTML =
     pageHeader(
-      'CATÁLOGO DA ORGANIZAÇÃO',
-      'Produtos',
+      'ORGANIZATION CATALOG',
+      'Products',
       isPreview
-        ? 'Explore oito produtos fictícios e veja o modelo de cadastro.'
-        : 'Cadastre o produto uma vez. Identifique-o pelo SKU ou pelo código de barras.',
+        ? 'Explore eight fictional products and see the registration form.'
+        : 'Register a product once. Identify it by SKU or barcode.',
       canInspectProducts()
-        ? `<button id="new-product" class="button button-primary">${icon(isPreview ? 'eye' : 'plus')} ${isPreview ? 'Ver formulário de cadastro' : 'Cadastrar produto'}</button>`
+        ? `<button id="new-product" class="button button-primary">${icon(isPreview ? 'eye' : 'plus')} ${isPreview ? 'View registration form' : 'Register product'}</button>`
         : '',
     ) +
-    `<section id="product-editor" class="panel" ${formProduct ? '' : 'hidden'}><div class="panel-header"><div><h2>${formProduct?.skuId ? 'Editar produto' : 'Novo produto'}</h2><p>O usuário responsável pelo cadastro é registrado automaticamente.</p></div><button type="button" id="close-product" class="icon-button" aria-label="Fechar cadastro">×</button></div><div class="panel-body"><form id="product-form"><div id="product-error" class="alert alert-error" role="alert" hidden></div><div class="form-grid"><div class="field"><label for="product-name">Nome do produto</label><input id="product-name" name="name" required maxlength="128" placeholder="Ex.: Caixa organizadora 40 L" value="${esc(formProduct?.name || '')}" /></div><div class="field"><label for="product-sku">SKU / código interno</label><input id="product-sku" name="skuId" required maxlength="64" pattern="[A-Za-z0-9][A-Za-z0-9._-]*" placeholder="Ex.: CX-0040" value="${esc(formProduct?.skuId || '')}" ${formProduct?.skuId ? 'readonly' : ''} /><p class="hint">Use letras, números, ponto, hífen ou sublinhado.</p></div><div class="field"><label for="product-barcode">Código de barras <span class="muted small">(opcional)</span></label><input id="product-barcode" name="barcode" maxlength="128" placeholder="Leia ou digite o código do produto" value="${esc(formProduct?.barcode || '')}" /><p class="hint">Use o leitor USB/Bluetooth ou informe o código da embalagem.</p></div><div class="field"><label for="product-mode">Controle do recebimento</label><select id="product-mode" name="trackingMode" ${formProduct?.skuId ? 'disabled' : ''}><option value="BULK" ${formProduct?.trackingMode === 'BULK' ? 'selected' : ''}>Por quantidade</option><option value="SERIALIZED" ${formProduct?.trackingMode === 'SERIALIZED' ? 'selected' : ''}>Por número de série</option></select><p class="hint">O tipo de controle não pode mudar após o cadastro.</p></div></div><div class="form-actions"><label class="check-label"><input id="product-active" type="checkbox" ${formProduct?.active === false ? '' : 'checked'} /> Produto ativo</label><button type="button" class="button button-secondary" id="cancel-product">Cancelar</button><button type="submit" id="save-product" class="button button-primary">${formProduct?.skuId ? 'Salvar alterações' : 'Cadastrar produto'}</button></div></form></div></section><section class="panel"><div class="panel-header"><div><h2>Catálogo de produtos</h2><p>Produtos compartilhados pelos galpões da organização</p></div><span class="badge badge-neutral">${number(state.products.length)} carregados</span></div><div id="products-table">${productsTable()}</div></section><p class="section-note">${icon('shield')}O autor original do cadastro permanece registrado mesmo quando outro usuário edita o produto.</p>`;
+    `<section id="product-editor" class="panel" ${formProduct ? '' : 'hidden'}><div class="panel-header"><div><h2>${formProduct?.skuId ? 'Edit product' : 'New product'}</h2><p>The user who registers the product is recorded automatically.</p></div><button type="button" id="close-product" class="icon-button" aria-label="Close form">×</button></div><div class="panel-body"><form id="product-form"><div id="product-error" class="alert alert-error" role="alert" hidden></div><div class="form-grid"><div class="field"><label for="product-name">Product name</label><input id="product-name" name="name" required maxlength="128" placeholder="E.g. Storage box 40 L" value="${esc(formProduct?.name || '')}" /></div><div class="field"><label for="product-sku">SKU / internal code</label><input id="product-sku" name="skuId" required maxlength="64" pattern="[A-Za-z0-9][A-Za-z0-9._-]*" placeholder="E.g. BX-0040" value="${esc(formProduct?.skuId || '')}" ${formProduct?.skuId ? 'readonly' : ''} /><p class="hint">Use letters, numbers, periods, hyphens or underscores.</p></div><div class="field"><label for="product-barcode">Barcode <span class="muted small">(optional)</span></label><input id="product-barcode" name="barcode" maxlength="128" placeholder="Scan or type the product code" value="${esc(formProduct?.barcode || '')}" /><p class="hint">Use a USB/Bluetooth scanner or enter the code on the package.</p></div><div class="field"><label for="product-mode">Receiving control</label><select id="product-mode" name="trackingMode" ${formProduct?.skuId ? 'disabled' : ''}><option value="BULK" ${formProduct?.trackingMode === 'BULK' ? 'selected' : ''}>By quantity</option><option value="SERIALIZED" ${formProduct?.trackingMode === 'SERIALIZED' ? 'selected' : ''}>By serial number</option></select><p class="hint">The tracking type cannot change after registration.</p></div></div><div class="form-actions"><label class="check-label"><input id="product-active" type="checkbox" ${formProduct?.active === false ? '' : 'checked'} /> Active product</label><button type="button" class="button button-secondary" id="cancel-product">Cancel</button><button type="submit" id="save-product" class="button button-primary">${formProduct?.skuId ? 'Save changes' : 'Register product'}</button></div></form></div></section><section class="panel"><div class="panel-header"><div><h2>Product catalog</h2><p>Products shared by the organization's warehouses</p></div><span class="badge badge-neutral">${number(state.products.length)} loaded</span></div><div id="products-table">${productsTable()}</div></section><p class="section-note">${icon('shield')}The original author stays on record even when another user edits the product.</p>`;
   if (isPreview) {
     const editor = document.querySelector('#product-editor');
-    editor.querySelector('h2').textContent = formProduct?.skuId
-      ? 'Cadastro de exemplo'
-      : 'Modelo de cadastro';
+    editor.querySelector('h2').textContent = formProduct?.skuId ? 'Sample product' : 'Registration form';
     editor.querySelector('.panel-header p').textContent =
-      'Visualização somente leitura. Nenhum produto será criado ou alterado.';
+      'Read-only view. No product will be created or changed.';
     editor.querySelectorAll('input, select').forEach((input) => {
       input.disabled = true;
     });
     const save = document.querySelector('#save-product');
     save.disabled = true;
-    save.textContent = 'Gravação indisponível na demonstração';
+    save.textContent = 'Saving is disabled in the demo';
     document.querySelector('#main > .section-note').textContent =
-      'Os responsáveis e as datas deste catálogo são fictícios. Na operação conectada, a autoria vem do usuário autenticado.';
+      'The authors and dates in this catalog are fictional. In the connected app, the author is the signed-in user.';
   }
   document.querySelector('#new-product')?.addEventListener('click', () => {
     renderProducts({});
@@ -409,7 +407,7 @@ function renderProducts(formProduct) {
     const subject = state.user.subject;
     const organization = state.user.organizationId;
     const button = document.querySelector('#save-product');
-    setButton(button, true, 'Salvando…');
+    setButton(button, true, 'Saving…');
     document.querySelector('#product-error').hidden = true;
     const values = Object.fromEntries(new FormData(event.currentTarget));
     const body = {
@@ -428,20 +426,17 @@ function renderProducts(formProduct) {
       if (index >= 0) state.products[index] = saved;
       else state.products.unshift(saved);
       if (state.view === 'products') renderProducts();
-      toast('Produto salvo. O responsável pelo cadastro foi registrado.');
+      toast('Product saved. Its author was recorded.');
     } catch (error) {
       showFailure(error, document.querySelector('#product-error'));
-      setButton(button, false, 'Salvar produto');
+      setButton(button, false, 'Save product');
     }
   });
 }
 function productsTable() {
   if (!state.products.length)
-    return empty(
-      'Seu catálogo começa aqui',
-      'Cadastre os produtos para localizar seus códigos e registrar recebimentos.',
-    );
-  return `<div class="table-scroll"><table><thead><tr><th>Produto</th><th>Código de barras</th><th>Controle</th><th>Cadastrado por</th><th>Situação</th>${canInspectProducts() ? '<th><span class="sr-only">Ações</span></th>' : ''}</tr></thead><tbody>${state.products.map((product) => `<tr><td><div class="product-cell"><span class="product-symbol">${icon('box')}</span><div><div class="primary-text">${esc(product.name || product.skuId)}</div><div class="secondary-text mono">${esc(product.skuId)}</div></div></div></td><td class="mono">${esc(product.barcode || '—')}</td><td>${product.trackingMode === 'SERIALIZED' ? 'Número de série' : 'Quantidade'}</td><td><div class="primary-text">${esc(nameOf(product.createdBy))}</div><div class="secondary-text">${date(product.createdAt)}</div></td><td><span class="badge ${product.active ? '' : 'badge-neutral'}">${product.active ? 'Ativo' : 'Inativo'}</span></td>${canInspectProducts() ? `<td><button class="button button-quiet" data-edit-product="${esc(product.skuId)}" aria-label="${isPreview ? 'Ver cadastro de' : 'Editar'} ${esc(product.name || product.skuId)}">${isPreview ? 'Ver cadastro' : 'Editar'}</button></td>` : ''}</tr>`).join('')}</tbody></table></div><div class="table-footer"><span>${number(state.products.length)} produtos carregados</span>${state.productCursor ? '<button id="more-products" class="button button-quiet">Carregar mais</button>' : '<span>Fim do catálogo</span>'}</div>`;
+    return empty('Your catalog starts here', 'Register products to look up their codes and record receipts.');
+  return `<div class="table-scroll"><table><thead><tr><th>Product</th><th>Barcode</th><th>Tracking</th><th>Registered by</th><th>Status</th>${canInspectProducts() ? '<th><span class="sr-only">Actions</span></th>' : ''}</tr></thead><tbody>${state.products.map((product) => `<tr><td><div class="product-cell"><span class="product-symbol">${icon('box')}</span><div><div class="primary-text">${esc(product.name || product.skuId)}</div><div class="secondary-text mono">${esc(product.skuId)}</div></div></div></td><td class="mono">${esc(product.barcode || '—')}</td><td>${product.trackingMode === 'SERIALIZED' ? 'Serial number' : 'Quantity'}</td><td><div class="primary-text">${esc(nameOf(product.createdBy))}</div><div class="secondary-text">${date(product.createdAt)}</div></td><td><span class="badge ${product.active ? '' : 'badge-neutral'}">${product.active ? 'Active' : 'Inactive'}</span></td>${canInspectProducts() ? `<td><button class="button button-quiet" data-edit-product="${esc(product.skuId)}" aria-label="${isPreview ? 'View details of' : 'Edit'} ${esc(product.name || product.skuId)}">${isPreview ? 'View details' : 'Edit'}</button></td>` : ''}</tr>`).join('')}</tbody></table></div><div class="table-footer"><span>${number(state.products.length)} products loaded</span>${state.productCursor ? '<button id="more-products" class="button button-quiet">Load more</button>' : '<span>End of catalog</span>'}</div>`;
 }
 async function loadMoreProducts() {
   const sequence = state.sequence;
@@ -464,19 +459,19 @@ function renderReceiving() {
   const main = document.querySelector('#main');
   main.innerHTML =
     pageHeader(
-      'RECEBIMENTO DE MERCADORIAS',
-      isPreview ? 'Conheça o recebimento' : 'Registrar entrada',
+      'GOODS RECEIVING',
+      isPreview ? 'See how receiving works' : 'Record receipt',
       isPreview
-        ? 'Teste a consulta por código e explore o formulário, sem registrar entradas.'
-        : 'Leia o código do produto e confirme a entrada no galpão selecionado.',
+        ? 'Try the code lookup and explore the form, without recording receipts.'
+        : 'Scan the product code and confirm the receipt in the selected warehouse.',
     ) +
-    `<div class="split-layout"><section class="panel"><div class="panel-header"><div><h2>Nova entrada · ${esc(state.warehouseId || 'Selecione um galpão')}</h2><p>${esc(warehouseName())}</p></div><span class="badge badge-neutral">${icon('receive')} Recebimento</span></div><div class="panel-body" id="receiving-form-area"></div></section><aside class="panel receiving-guide"><div class="guide"><div class="guide-icon">${icon('barcode')}</div><h2>Do código ao registro</h2><p>Use a câmera, um leitor conectado ou digite o código. Os dados do cadastro são preenchidos automaticamente.</p><ol class="steps"><li>Selecione o galpão que está recebendo os produtos.</li><li>Leia o código e confira o produto localizado.</li><li>Informe a quantidade ou o número de série e confirme.</li></ol><hr class="form-divider"/><p class="section-note">${icon('shield')}Data, horário e usuário ficam registrados na entrada.</p></div></aside></div><section class="panel"><div class="panel-header"><div><h2>Histórico de entradas</h2><p>Acompanhe o processamento e quem registrou cada recebimento</p></div><button id="refresh-history" class="button button-secondary">${icon('refresh')} Atualizar</button></div><div id="history-table"><div class="loading" role="status">Carregando as entradas…</div></div></section>`;
+    `<div class="split-layout"><section class="panel"><div class="panel-header"><div><h2>New receipt · ${esc(state.warehouseId || 'Select a warehouse')}</h2><p>${esc(warehouseName())}</p></div><span class="badge badge-neutral">${icon('receive')} Receiving</span></div><div class="panel-body" id="receiving-form-area"></div></section><aside class="panel receiving-guide"><div class="guide"><div class="guide-icon">${icon('barcode')}</div><h2>From code to record</h2><p>Use the camera or a connected scanner, or type the code. The product details are filled in automatically.</p><ol class="steps"><li>Select the warehouse receiving the products.</li><li>Scan the code and check the product found.</li><li>Enter the quantity or the serial number and confirm.</li></ol><hr class="form-divider"/><p class="section-note">${icon('shield')}Date, time and user are recorded with the receipt.</p></div></aside></div><section class="panel"><div class="panel-header"><div><h2>Receiving history</h2><p>Follow the processing and who recorded each receipt</p></div><button id="refresh-history" class="button button-secondary">${icon('refresh')} Refresh</button></div><div id="history-table"><div class="loading" role="status">Loading receipts…</div></div></section>`;
   renderReceiptForm();
   if (isPreview) {
     document.querySelector('.receiving-guide .steps li:last-child').textContent =
-      'Confira os campos de quantidade ou número de série. A gravação está desabilitada nesta prévia.';
+      'Look at the quantity or serial number fields. Saving is disabled in this preview.';
     document.querySelector('.receiving-guide .section-note').textContent =
-      'Na operação conectada, data, horário e usuário são registrados em cada entrada.';
+      'In the connected app, date, time and user are recorded with each receipt.';
   }
   document.querySelector('#refresh-history').addEventListener('click', () => loadHistory());
 }
@@ -484,10 +479,7 @@ function renderReceiptForm() {
   const area = document.querySelector('#receiving-form-area');
   if (!area) return;
   if (!state.warehouseId) {
-    area.innerHTML = empty(
-      'Selecione um galpão',
-      'Você precisa de acesso a um galpão para registrar uma entrada.',
-    );
+    area.innerHTML = empty('Select a warehouse', 'You need access to a warehouse to record a receipt.');
     return;
   }
   if (state.result && state.result.warehouseId !== state.warehouseId) state.result = null;
@@ -497,7 +489,7 @@ function renderReceiptForm() {
   }
   const pending = state.receipt;
   if (pending && pending.warehouseId !== state.warehouseId) {
-    area.innerHTML = `<div class="alert">Existe uma entrada aguardando confirmação no galpão <strong>${esc(pending.warehouseId)}</strong>. Resolva essa entrada antes de iniciar outra.</div><button class="button button-primary" id="resume-warehouse">Voltar ao galpão da entrada</button>`;
+    area.innerHTML = `<div class="alert">There is a receipt waiting for confirmation in warehouse <strong>${esc(pending.warehouseId)}</strong>. Resolve it before starting another one.</div><button class="button button-primary" id="resume-warehouse">Go to that warehouse</button>`;
     document.querySelector('#resume-warehouse').addEventListener('click', () => {
       state.warehouseId = pending.warehouseId;
       navigate('receiving');
@@ -505,7 +497,7 @@ function renderReceiptForm() {
     return;
   }
   if (pending) {
-    area.innerHTML = `<div class="alert" role="status">A resposta ainda precisa ser confirmada. O mesmo registro será reenviado, preservando a referência e evitando uma entrada duplicada.</div><div class="metadata"><div class="meta-row"><span>Produto</span><strong>${esc(pending.body.skuId)}</strong></div><div class="meta-row"><span>Quantidade</span><strong>${number(pending.body.mode === 'SERIALIZED' ? 1 : pending.body.quantity)}</strong></div><div class="meta-row"><span>Referência</span><strong class="mono">${esc(pending.body.externalReference)}</strong></div><div class="meta-row"><span>Data e hora</span><strong>${date(pending.body.occurredAt)}</strong></div></div><div id="receipt-error" class="alert alert-error" role="alert" hidden></div><button id="retry-receipt" class="button button-primary">Confirmar o mesmo registro</button>`;
+    area.innerHTML = `<div class="alert" role="status">The response still needs to be confirmed. The same record will be sent again with its original reference, so the receipt is not duplicated.</div><div class="metadata"><div class="meta-row"><span>Product</span><strong>${esc(pending.body.skuId)}</strong></div><div class="meta-row"><span>Quantity</span><strong>${number(pending.body.mode === 'SERIALIZED' ? 1 : pending.body.quantity)}</strong></div><div class="meta-row"><span>Reference</span><strong class="mono">${esc(pending.body.externalReference)}</strong></div><div class="meta-row"><span>Date and time</span><strong>${date(pending.body.occurredAt)}</strong></div></div><div id="receipt-error" class="alert alert-error" role="alert" hidden></div><button id="retry-receipt" class="button button-primary">Confirm the same record</button>`;
     document.querySelector('#retry-receipt').addEventListener('click', submitReceipt);
     return;
   }
@@ -513,16 +505,16 @@ function renderReceiptForm() {
   const warehouse = state.warehouses.find((w) => w.warehouseId === state.warehouseId);
   if (warehouse && !warehouse.active) {
     area.innerHTML = empty(
-      'Este galpão está inativo',
-      'As entradas anteriores permanecem no histórico. Selecione um galpão ativo para continuar.',
+      'This warehouse is inactive',
+      'Earlier receipts stay in the history. Select an active warehouse to continue.',
     );
     return;
   }
-  area.innerHTML = `<div class="scan-box"><div class="scan-heading">${icon('barcode')}<h3>Identifique o produto</h3></div><form id="lookup-form"><label for="scan-code" class="sr-only">Código de barras ou SKU</label><div class="input-row"><input id="scan-code" class="input" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="128" required placeholder="Código de barras ou SKU" value="${esc(product?.barcode || product?.skuId || '')}" /><button type="submit" class="button button-primary" id="lookup-submit">Localizar</button></div></form><div class="scan-buttons"><button type="button" class="button button-secondary" id="open-camera">${icon('camera')} Ler com a câmera</button><button type="button" class="button button-quiet" id="focus-scanner">${icon('barcode')} Usar leitor conectado</button></div><p class="hint">Leitores USB/Bluetooth funcionam como teclado. Leia o código e pressione Enter, se necessário.</p></div><div id="lookup-error" class="alert alert-error" role="alert" hidden></div>${product ? `<div class="found-product"><div><h3>${esc(product.name || product.skuId)}</h3><p>${esc(product.skuId)} · ${product.trackingMode === 'SERIALIZED' ? 'Controle por número de série' : 'Controle por quantidade'}</p></div><span class="badge">Localizado</span></div><form id="receipt-form"><div id="receipt-error" class="alert alert-error" role="alert" hidden></div><div class="form-grid">${product.trackingMode === 'SERIALIZED' ? '<div class="field span-full"><label for="receipt-serial">Número de série da unidade</label><input id="receipt-serial" name="serialNumber" required maxlength="128" autocomplete="off" placeholder="Leia ou digite o número de série"/><p class="hint">O código do produto identifica o modelo. O número de série identifica esta unidade.</p></div>' : '<div class="field"><label for="receipt-quantity">Quantidade recebida</label><input id="receipt-quantity" name="quantity" type="number" min="1" max="1000000" step="1" value="1" required /></div><div class="field"><label for="receipt-lot">Lote <span class="muted small">(opcional)</span></label><input id="receipt-lot" name="lotCode" maxlength="128" placeholder="Ex.: LOTE-001" /></div>'}</div><div class="metadata"><div class="meta-row"><span>Responsável pela entrada</span><strong>${esc(state.user.displayName || state.user.subject)}</strong></div><div class="meta-row"><span>Galpão de destino</span><strong>${esc(warehouseName())}</strong></div><div class="meta-row"><span>Data, hora e referência</span><strong>Preenchidas ao confirmar</strong></div></div><div class="form-actions"><button id="clear-entry" class="button button-secondary" type="button">Limpar</button><button id="save-receipt" class="button button-primary" type="submit">${icon('check')} Confirmar entrada</button></div></form>` : empty('Pronto para receber', 'Leia um código para preencher o produto automaticamente.')}`;
+  area.innerHTML = `<div class="scan-box"><div class="scan-heading">${icon('barcode')}<h3>Identify the product</h3></div><form id="lookup-form"><label for="scan-code" class="sr-only">Barcode or SKU</label><div class="input-row"><input id="scan-code" class="input" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="128" required placeholder="Barcode or SKU" value="${esc(product?.barcode || product?.skuId || '')}" /><button type="submit" class="button button-primary" id="lookup-submit">Find</button></div></form><div class="scan-buttons"><button type="button" class="button button-secondary" id="open-camera">${icon('camera')} Scan with the camera</button><button type="button" class="button button-quiet" id="focus-scanner">${icon('barcode')} Use a connected scanner</button></div><p class="hint">USB/Bluetooth scanners work like a keyboard. Scan the code and press Enter if needed.</p></div><div id="lookup-error" class="alert alert-error" role="alert" hidden></div>${product ? `<div class="found-product"><div><h3>${esc(product.name || product.skuId)}</h3><p>${esc(product.skuId)} · ${product.trackingMode === 'SERIALIZED' ? 'Tracked by serial number' : 'Tracked by quantity'}</p></div><span class="badge">Found</span></div><form id="receipt-form"><div id="receipt-error" class="alert alert-error" role="alert" hidden></div><div class="form-grid">${product.trackingMode === 'SERIALIZED' ? '<div class="field span-full"><label for="receipt-serial">Unit serial number</label><input id="receipt-serial" name="serialNumber" required maxlength="128" autocomplete="off" placeholder="Scan or type the serial number"/><p class="hint">The product code identifies the model. The serial number identifies this unit.</p></div>' : '<div class="field"><label for="receipt-quantity">Quantity received</label><input id="receipt-quantity" name="quantity" type="number" min="1" max="1000000" step="1" value="1" required /></div><div class="field"><label for="receipt-lot">Lot <span class="muted small">(optional)</span></label><input id="receipt-lot" name="lotCode" maxlength="128" placeholder="E.g. LOT-001" /></div>'}</div><div class="metadata"><div class="meta-row"><span>Received by</span><strong>${esc(state.user.displayName || state.user.subject)}</strong></div><div class="meta-row"><span>Destination warehouse</span><strong>${esc(warehouseName())}</strong></div><div class="meta-row"><span>Date, time and reference</span><strong>Filled in on confirmation</strong></div></div><div class="form-actions"><button id="clear-entry" class="button button-secondary" type="button">Clear</button><button id="save-receipt" class="button button-primary" type="submit">${icon('check')} Confirm receipt</button></div></form>` : empty('Ready to receive', 'Scan a code to fill in the product automatically.')}`;
   if (isPreview) {
     area.insertAdjacentHTML(
       'afterbegin',
-      `<div class="preview-notice"><strong>Consulta de demonstração</strong><p>Localize um dos produtos de exemplo. Nenhum recebimento será gravado.</p><div class="preview-examples"><button type="button" class="button button-secondary" data-preview-code="${preview.previewExampleCodes.bulk}">Exemplo por quantidade</button><button type="button" class="button button-secondary" data-preview-code="${preview.previewExampleCodes.serialized}">Exemplo com número de série</button></div><p class="mono">Código de exemplo: ${preview.previewExampleCodes.bulk}</p></div>`,
+      `<div class="preview-notice"><strong>Demo lookup</strong><p>Find one of the sample products. No receipt will be saved.</p><div class="preview-examples"><button type="button" class="button button-secondary" data-preview-code="${preview.previewExampleCodes.bulk}">Sample by quantity</button><button type="button" class="button button-secondary" data-preview-code="${preview.previewExampleCodes.serialized}">Sample with serial number</button></div><p class="mono">Sample code: ${preview.previewExampleCodes.bulk}</p></div>`,
     );
     area
       .querySelectorAll('[data-preview-code]')
@@ -533,12 +525,12 @@ function renderReceiptForm() {
     const save = document.querySelector('#save-receipt');
     if (save) {
       save.disabled = true;
-      save.textContent = 'Gravação indisponível na demonstração';
+      save.textContent = 'Saving is disabled in the demo';
     }
     const metadataLabels = area.querySelectorAll('#receipt-form .meta-row');
     if (metadataLabels.length) {
-      metadataLabels[0].querySelector('span').textContent = 'Perfil ilustrativo';
-      metadataLabels[2].querySelector('strong').textContent = 'Disponíveis na operação conectada';
+      metadataLabels[0].querySelector('span').textContent = 'Sample profile';
+      metadataLabels[2].querySelector('strong').textContent = 'Available in the connected app';
     }
   }
   document.querySelector('#lookup-form').addEventListener('submit', (event) => {
@@ -591,14 +583,13 @@ async function lookupProduct(code) {
   const request = (state.lookupRequest = (state.lookupRequest || 0) + 1);
   const sequence = state.sequence;
   const button = document.querySelector('#lookup-submit');
-  if (button) setButton(button, true, 'Localizando…');
+  if (button) setButton(button, true, 'Finding…');
   const errorBox = document.querySelector('#lookup-error');
   if (errorBox) errorBox.hidden = true;
   try {
     const product = await api(`/products/lookup?code=${encodeURIComponent(code)}`);
     if (sequence !== state.sequence || request !== state.lookupRequest) return;
-    if (!product.active)
-      throw new ApiError(409, 'Este produto está inativo e não pode receber novas entradas.');
+    if (!product.active) throw new ApiError(409, 'This product is inactive and cannot receive new stock.');
     state.entryProduct = product;
     if (!state.products.some((p) => p.skuId === product.skuId)) state.products.push(product);
     renderReceiptForm();
@@ -611,14 +602,14 @@ async function lookupProduct(code) {
     renderReceiptForm();
     if (error.status === 404)
       error.message = isPreview
-        ? 'Código não encontrado no catálogo de demonstração. Use um dos códigos de exemplo.'
-        : 'Código não encontrado. Cadastre o produto e vincule o código de barras antes de receber.';
+        ? 'Code not found in the demo catalog. Use one of the sample codes.'
+        : 'Code not found. Register the product and link its barcode before receiving.';
     showFailure(error, document.querySelector('#lookup-error'));
     if (error.status === 404 && isAdmin()) {
       const create = document.createElement('button');
       create.type = 'button';
       create.className = 'button button-quiet';
-      create.textContent = 'Cadastrar produto com este código';
+      create.textContent = 'Register a product with this code';
       create.addEventListener('click', async () => {
         await navigate('products');
         renderProducts({ barcode: code });
@@ -656,7 +647,7 @@ async function submitReceipt() {
       if (state.warehouseId === pending.warehouseId)
         pollEntry(entry.entryId, pending.warehouseId, state.sequence);
     }
-    toast(`Entrada registrada no galpão ${pending.warehouseId}. Acompanhe a confirmação do estoque.`);
+    toast(`Receipt recorded in warehouse ${pending.warehouseId}. Watch for the stock confirmation.`);
   } catch (error) {
     // A network/5xx failure can occur after commit. Preserve the exact original request for safe replay.
     if (error.status >= 400 && error.status < 500 && error.status !== 401 && error.status !== 429) {
@@ -676,7 +667,7 @@ function renderReceiptResult() {
   if (!result || !document.querySelector('#receiving-form-area')) return;
   const terminal = result.status !== 'ACCEPTED';
   document.querySelector('#receiving-form-area').innerHTML =
-    `<div class="success-card"><div class="success-heading">${icon(result.status === 'REJECTED' ? 'info' : 'check')}<h2>${result.status === 'APPLIED' ? 'Entrada concluída' : result.status === 'REJECTED' ? 'Entrada não aplicada' : 'Entrada registrada'}</h2></div><p>${result.status === 'APPLIED' ? 'O recebimento foi aplicado ao estoque do galpão.' : result.status === 'REJECTED' ? 'O estoque não foi alterado. Confira o motivo abaixo.' : 'Seu registro foi salvo. O estoque será atualizado após o processamento.'}</p><div class="metadata"><div class="meta-row"><span>Produto</span><strong>${esc(productName(result.entry.skuId))}</strong></div><div class="meta-row"><span>Quantidade</span><strong>${number(result.quantity)} un.</strong></div><div class="meta-row"><span>Registrado por</span><strong>${esc(nameOf(result.recordedBy))}</strong></div><div class="meta-row"><span>Data e hora</span><strong>${date(result.acceptedAt)}</strong></div><div class="meta-row"><span>Situação</span><strong>${badge(result.status)}</strong></div>${result.rejectionReason ? `<div class="meta-row"><span>Motivo</span><strong>${esc(result.rejectionReason === 'SERIAL_ALREADY_RECEIVED' ? 'Número de série já recebido' : result.rejectionReason)}</strong></div>` : ''}</div><div class="form-actions"><button id="check-entry" class="button button-secondary">${icon('refresh')} ${terminal ? 'Consultar novamente' : 'Verificar situação'}</button><button id="another-entry" class="button button-primary">${icon('plus')} Nova entrada</button></div></div>`;
+    `<div class="success-card"><div class="success-heading">${icon(result.status === 'REJECTED' ? 'info' : 'check')}<h2>${result.status === 'APPLIED' ? 'Receipt completed' : result.status === 'REJECTED' ? 'Receipt not applied' : 'Receipt recorded'}</h2></div><p>${result.status === 'APPLIED' ? 'The receipt was applied to the warehouse stock.' : result.status === 'REJECTED' ? 'The stock did not change. See the reason below.' : 'Your record was saved. The stock will update after processing.'}</p><div class="metadata"><div class="meta-row"><span>Product</span><strong>${esc(productName(result.entry.skuId))}</strong></div><div class="meta-row"><span>Quantity</span><strong>${number(result.quantity)} units</strong></div><div class="meta-row"><span>Recorded by</span><strong>${esc(nameOf(result.recordedBy))}</strong></div><div class="meta-row"><span>Date and time</span><strong>${date(result.acceptedAt)}</strong></div><div class="meta-row"><span>Status</span><strong>${badge(result.status)}</strong></div>${result.rejectionReason ? `<div class="meta-row"><span>Reason</span><strong>${esc(result.rejectionReason === 'SERIAL_ALREADY_RECEIVED' ? 'Serial number already received' : result.rejectionReason)}</strong></div>` : ''}</div><div class="form-actions"><button id="check-entry" class="button button-secondary">${icon('refresh')} ${terminal ? 'Check again' : 'Check status'}</button><button id="another-entry" class="button button-primary">${icon('plus')} New receipt</button></div></div>`;
   document.querySelector('#another-entry').addEventListener('click', () => {
     state.result = null;
     state.entryProduct = null;
@@ -722,13 +713,13 @@ async function loadHistory(more = false, sequence = state.sequence) {
   const table = document.querySelector('#history-table');
   if (!table) return;
   if (!state.warehouseId) {
-    table.innerHTML = empty('Nenhum galpão selecionado', 'Selecione um galpão para ver suas entradas.');
+    table.innerHTML = empty('No warehouse selected', 'Select a warehouse to see its receipts.');
     return;
   }
   if (!more) {
     state.history = [];
     state.historyCursor = undefined;
-    table.innerHTML = '<div class="loading" role="status">Carregando as entradas…</div>';
+    table.innerHTML = '<div class="loading" role="status">Loading receipts…</div>';
   }
   const button = document.querySelector('#more-history');
   if (button) button.disabled = true;
@@ -741,15 +732,15 @@ async function loadHistory(more = false, sequence = state.sequence) {
       if (!state.history.some((e) => e.entryId === entry.entryId)) state.history.push(entry);
     state.historyCursor = page.cursor;
     table.innerHTML = state.history.length
-      ? `<div class="table-scroll"><table><thead><tr><th>Produto</th><th>Quantidade</th><th>Registrado por</th><th>Recebimento</th><th>Situação</th></tr></thead><tbody>${state.history.map((entry) => `<tr><td><div class="primary-text">${esc(productName(entry.entry.skuId))}</div><div class="secondary-text mono">${esc(entry.entry.skuId)}${entry.entry.serialNumber ? ` · ${esc(entry.entry.serialNumber)}` : ''}</div></td><td><span class="quantity">${number(entry.quantity)}</span></td><td><div class="primary-text">${esc(nameOf(entry.recordedBy))}</div></td><td>${date(entry.acceptedAt)}</td><td>${badge(entry.status)}</td></tr>`).join('')}</tbody></table></div><div class="table-footer"><span>${number(state.history.length)} entradas carregadas</span>${page.cursor ? '<button id="more-history" class="button button-quiet">Carregar mais</button>' : '<span>Fim do histórico</span>'}</div>`
+      ? `<div class="table-scroll"><table><thead><tr><th>Product</th><th>Quantity</th><th>Recorded by</th><th>Received</th><th>Status</th></tr></thead><tbody>${state.history.map((entry) => `<tr><td><div class="primary-text">${esc(productName(entry.entry.skuId))}</div><div class="secondary-text mono">${esc(entry.entry.skuId)}${entry.entry.serialNumber ? ` · ${esc(entry.entry.serialNumber)}` : ''}</div></td><td><span class="quantity">${number(entry.quantity)}</span></td><td><div class="primary-text">${esc(nameOf(entry.recordedBy))}</div></td><td>${date(entry.acceptedAt)}</td><td>${badge(entry.status)}</td></tr>`).join('')}</tbody></table></div><div class="table-footer"><span>${number(state.history.length)} receipts loaded</span>${page.cursor ? '<button id="more-history" class="button button-quiet">Load more</button>' : '<span>End of history</span>'}</div>`
       : empty(
-          'Nenhuma entrada por aqui',
-          'Os recebimentos deste galpão aparecerão aqui, com o usuário responsável e a situação.',
+          'No receipts here yet',
+          'Receipts for this warehouse will appear here, with the responsible user and the status.',
         );
     document.querySelector('#more-history')?.addEventListener('click', () => loadHistory(true));
   } catch (error) {
     if (sequence === state.sequence && request === state.historyRequest) {
-      table.innerHTML = empty('Não foi possível carregar o histórico', error.message);
+      table.innerHTML = empty('Could not load the history', error.message);
       showFailure(error);
     }
   }
@@ -758,41 +749,41 @@ function renderAccount() {
   if (isPreview) {
     document.querySelector('#main').innerHTML =
       pageHeader(
-        'SOBRE ESTA PRÉVIA',
-        'Uma visita à interface',
-        'Explore o Armazém sem criar uma conta ou informar dados pessoais.',
+        'ABOUT THIS PREVIEW',
+        'A tour of the interface',
+        'Explore Armazém without creating an account or giving personal data.',
       ) +
-      `<section class="panel account-card"><div class="panel-header"><div><h2>Visitante da demonstração</h2><p>Este perfil é ilustrativo e não representa uma sessão autenticada.</p></div><span class="avatar">VI</span></div><div class="panel-body"><div class="preview-notice"><strong>Demonstração · dados fictícios · somente leitura</strong><p>Os produtos, saldos, responsáveis e recebimentos existem apenas para apresentar a interface. Nenhum dado é enviado a uma API ou salvo no navegador.</p></div><h3>O que você pode explorar</h3><p class="muted">Consulte o estoque dos 16 galpões, navegue pelo catálogo, veja o histórico de exemplo e experimente a identificação por código. A câmera é opcional e processa a imagem no próprio navegador.</p><h3>Quando a operação for conectada</h3><p class="muted">Login e senha, cadastro de produtos, registro de entradas e autoria estarão disponíveis com o backend AWS. Essas funções estão desabilitadas nesta publicação.</p><button id="preview-return-stock" class="button button-primary" type="button">${icon('stock')} Voltar ao estoque de exemplo</button></div></section>`;
+      `<section class="panel account-card"><div class="panel-header"><div><h2>Demo visitor</h2><p>This is a sample profile, not a signed-in session.</p></div><span class="avatar">DV</span></div><div class="panel-body"><div class="preview-notice"><strong>Demo · fictional data · read-only</strong><p>The products, balances, operators and receipts only exist to show the interface. Nothing is sent to an API or saved in the browser.</p></div><h3>What you can explore</h3><p class="muted">See the stock of 16 warehouses, browse the catalog, check the sample history and try identifying products by code. The camera is optional and images are processed in your browser.</p><h3>When the app is connected</h3><p class="muted">Sign-in, product registration, receiving and authorship are available with the AWS backend. They are disabled in this deployment.</p><button id="preview-return-stock" class="button button-primary" type="button">${icon('stock')} Back to the sample stock</button></div></section>`;
     document.querySelector('#preview-return-stock').addEventListener('click', () => navigate('stock'));
     return;
   }
   document.querySelector('#main').innerHTML =
     pageHeader(
-      'ACESSO E IDENTIFICAÇÃO',
-      'Minha conta',
-      'Sua identidade acompanha os produtos cadastrados e as entradas registradas.',
+      'ACCESS AND IDENTITY',
+      'My account',
+      'Your identity goes with the products you register and the receipts you record.',
     ) +
-    `<section class="panel account-card"><div class="panel-header"><div><h2>${esc(state.user.displayName || state.user.subject)}</h2><p>${esc(state.user.organizationId)} · ${isAdmin() ? 'Administrador' : 'Operador'}</p></div><span class="avatar">${esc((state.user.displayName || state.user.subject).slice(0, 2).toUpperCase())}</span></div><div class="panel-body"><div class="metadata"><div class="meta-row"><span>Identificador do usuário</span><strong>${esc(state.user.subject)}</strong></div><div class="meta-row"><span>Galpões autorizados</span><strong>${esc(state.user.warehouseIds.join(', ') || 'Nenhum')}</strong></div></div><h3>Alterar senha</h3><p class="muted">Use uma senha exclusiva, com pelo menos 12 caracteres. Após a alteração, entre novamente.</p><form id="password-form"><div id="password-error" class="alert alert-error" role="alert" hidden></div><div class="field"><label for="current-password">Senha atual</label><input id="current-password" name="currentPassword" type="password" autocomplete="current-password" required maxlength="128"/></div><div class="field"><label for="new-password">Nova senha</label><input id="new-password" name="newPassword" type="password" autocomplete="new-password" required minlength="12" maxlength="128"/></div><div class="field"><label for="confirm-password">Confirmar nova senha</label><input id="confirm-password" type="password" autocomplete="new-password" required minlength="12" maxlength="128"/></div><div class="form-actions"><button id="change-password" class="button button-primary" type="submit">Alterar senha</button></div></form></div></section>`;
+    `<section class="panel account-card"><div class="panel-header"><div><h2>${esc(state.user.displayName || state.user.subject)}</h2><p>${esc(state.user.organizationId)} · ${isAdmin() ? 'Administrator' : 'Operator'}</p></div><span class="avatar">${esc((state.user.displayName || state.user.subject).slice(0, 2).toUpperCase())}</span></div><div class="panel-body"><div class="metadata"><div class="meta-row"><span>User ID</span><strong>${esc(state.user.subject)}</strong></div><div class="meta-row"><span>Authorized warehouses</span><strong>${esc(state.user.warehouseIds.join(', ') || 'None')}</strong></div></div><h3>Change password</h3><p class="muted">Use a unique password with at least 12 characters. You will need to sign in again afterwards.</p><form id="password-form"><div id="password-error" class="alert alert-error" role="alert" hidden></div><div class="field"><label for="current-password">Current password</label><input id="current-password" name="currentPassword" type="password" autocomplete="current-password" required maxlength="128"/></div><div class="field"><label for="new-password">New password</label><input id="new-password" name="newPassword" type="password" autocomplete="new-password" required minlength="12" maxlength="128"/></div><div class="field"><label for="confirm-password">Confirm new password</label><input id="confirm-password" type="password" autocomplete="new-password" required minlength="12" maxlength="128"/></div><div class="form-actions"><button id="change-password" class="button button-primary" type="submit">Change password</button></div></form></div></section>`;
   document.querySelector('#password-form').addEventListener('submit', async (event) => {
     event.preventDefault();
     const errorBox = document.querySelector('#password-error');
     errorBox.hidden = true;
     const values = Object.fromEntries(new FormData(event.currentTarget));
     if (values.newPassword !== document.querySelector('#confirm-password').value) {
-      showFailure(new Error('As duas senhas novas precisam ser iguais.'), errorBox);
+      showFailure(new Error('The two new passwords must match.'), errorBox);
       return;
     }
     const button = document.querySelector('#change-password');
-    setButton(button, true, 'Alterando…');
+    setButton(button, true, 'Changing…');
     try {
       await api('/auth/password', { method: 'POST', body: JSON.stringify(values) });
       state.user = null;
       state.csrfToken = null;
       renderLogin();
-      toast('Senha alterada. Entre novamente com sua nova senha.');
+      toast('Password changed. Sign in again with your new password.');
     } catch (error) {
       showFailure(error, errorBox);
-      setButton(button, false, 'Alterar senha');
+      setButton(button, false, 'Change password');
     }
   });
 }
@@ -805,7 +796,7 @@ function closeCamera() {
 async function openCamera() {
   const attempt = ++cameraAttempt;
   document.querySelector('#camera-message').textContent =
-    'Permita o uso da câmera e mantenha o código dentro da área indicada.';
+    'Allow camera access and keep the code inside the frame.';
   cameraDialog.showModal();
   try {
     await scanner.start((code) => {
@@ -817,10 +808,10 @@ async function openCamera() {
     scanner.stop();
     document.querySelector('#camera-message').textContent =
       error.name === 'NotAllowedError'
-        ? 'A câmera não foi autorizada. Permita o acesso no navegador ou use um leitor conectado.'
+        ? 'Camera access was denied. Allow it in the browser or use a connected scanner.'
         : error.name === 'NotFoundError'
-          ? 'Nenhuma câmera foi encontrada. Use um leitor conectado ou digite o código.'
-          : error.message || 'Não foi possível abrir a câmera. Use o leitor conectado ou digite o código.';
+          ? 'No camera was found. Use a connected scanner or type the code.'
+          : error.message || 'Could not open the camera. Use a connected scanner or type the code.';
   }
 }
 document.querySelector('#camera-close').addEventListener('click', closeCamera);

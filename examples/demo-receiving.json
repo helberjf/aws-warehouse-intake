@@ -6,82 +6,82 @@
   "warehouses": [
     {
       "warehouseId": "WH-01",
-      "name": "Galpão São Paulo",
+      "name": "Warehouse São Paulo",
       "active": true
     },
     {
       "warehouseId": "WH-02",
-      "name": "Galpão Campinas",
+      "name": "Warehouse Campinas",
       "active": true
     },
     {
       "warehouseId": "WH-03",
-      "name": "Galpão Rio de Janeiro",
+      "name": "Warehouse Rio de Janeiro",
       "active": true
     },
     {
       "warehouseId": "WH-04",
-      "name": "Galpão Belo Horizonte",
+      "name": "Warehouse Belo Horizonte",
       "active": true
     },
     {
       "warehouseId": "WH-05",
-      "name": "Galpão Curitiba",
+      "name": "Warehouse Curitiba",
       "active": true
     },
     {
       "warehouseId": "WH-06",
-      "name": "Galpão Porto Alegre",
+      "name": "Warehouse Porto Alegre",
       "active": true
     },
     {
       "warehouseId": "WH-07",
-      "name": "Galpão Florianópolis",
+      "name": "Warehouse Florianópolis",
       "active": true
     },
     {
       "warehouseId": "WH-08",
-      "name": "Galpão Brasília",
+      "name": "Warehouse Brasília",
       "active": true
     },
     {
       "warehouseId": "WH-09",
-      "name": "Galpão Goiânia",
+      "name": "Warehouse Goiânia",
       "active": true
     },
     {
       "warehouseId": "WH-10",
-      "name": "Galpão Salvador",
+      "name": "Warehouse Salvador",
       "active": true
     },
     {
       "warehouseId": "WH-11",
-      "name": "Galpão Recife",
+      "name": "Warehouse Recife",
       "active": true
     },
     {
       "warehouseId": "WH-12",
-      "name": "Galpão Fortaleza",
+      "name": "Warehouse Fortaleza",
       "active": true
     },
     {
       "warehouseId": "WH-13",
-      "name": "Galpão Belém",
+      "name": "Warehouse Belém",
       "active": true
     },
     {
       "warehouseId": "WH-14",
-      "name": "Galpão Manaus",
+      "name": "Warehouse Manaus",
       "active": true
     },
     {
       "warehouseId": "WH-15",
-      "name": "Galpão Cuiabá",
+      "name": "Warehouse Cuiabá",
       "active": true
     },
     {
       "warehouseId": "WH-16",
-      "name": "Galpão Vitória",
+      "name": "Warehouse Vitória",
       "active": true
     }
   ],

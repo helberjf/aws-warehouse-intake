@@ -6,10 +6,10 @@ function loadFallback() {
     const script = document.createElement('script');
     script.src = '/vendor/zxing.js';
     script.onload = () =>
-      window.ZXingBrowser ? resolve(window.ZXingBrowser) : reject(new Error('Leitor indisponível.'));
+      window.ZXingBrowser ? resolve(window.ZXingBrowser) : reject(new Error('Scanner unavailable.'));
     script.onerror = () => {
       fallbackPromise = undefined;
-      reject(new Error('Não foi possível carregar o leitor. Use o leitor USB ou digite o código.'));
+      reject(new Error('Could not load the scanner. Use a USB scanner or type the code.'));
     };
     document.head.append(script);
   });
@@ -25,9 +25,7 @@ export class CameraScanner {
     this.stop();
     const generation = this.generation;
     if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
-      throw new Error(
-        'A câmera precisa de HTTPS ou localhost. Você pode usar um leitor USB ou digitar o código.',
-      );
+      throw new Error('The camera needs HTTPS or localhost. You can use a USB scanner or type the code.');
     }
     let handled = false;
     const decoded = (value) => {

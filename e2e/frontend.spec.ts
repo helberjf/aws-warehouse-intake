@@ -27,7 +27,7 @@ test('static demonstration navigates across warehouses on desktop and mobile wit
   await page.locator('#warehouse-select').selectOption('WH-16');
   await expect(page.locator('#stock-units')).not.toHaveText(firstBalance!);
   await expect(page.locator('#stock-warehouse')).toHaveText('WH-16');
-  await expect(page.locator('.session-tag')).toHaveText('Prévia estática');
+  await expect(page.locator('.session-tag')).toHaveText('Static preview');
   await page.screenshot({ path: info.outputPath('preview-desktop.png'), fullPage: true });
   await page.locator('[data-view="products"]').click();
   await expect(page.locator('#products-table tbody tr')).toHaveCount(8);
@@ -65,7 +65,7 @@ test('registration and receiving remain read-only even when form submission is f
   await page
     .locator('#product-form')
     .evaluate((form) => form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })));
-  await expect(page.locator('#toast')).toContainText('somente leitura');
+  await expect(page.locator('#toast')).toContainText('read-only');
   await page.locator('[data-view="receiving"]').click();
   await page.locator('#scan-code').fill('7899000000010');
   await page.locator('#scan-code').press('Enter');
@@ -225,7 +225,7 @@ test('connected mode still sends login, CSRF-protected catalog writes and logout
   await page.locator('#username').fill('test-admin');
   await page.locator('#password').fill('test-only-password');
   await page.locator('#login-submit').click();
-  await expect(page.locator('.session-tag')).toHaveText('Sessão protegida');
+  await expect(page.locator('.session-tag')).toHaveText('Secure session');
   await expect(page.locator('.preview-banner')).toHaveCount(0);
   await page.locator('[data-view="products"]').click();
   await page.locator('#new-product').click();
